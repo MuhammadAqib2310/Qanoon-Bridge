@@ -1,9 +1,9 @@
 # QanoonBridge — Multi-Tenant Dashboard Implementation Roadmap
 
-> **Version:** 1.0  
-> **Date:** 2026-02-21  
-> **Tech Stack:** React.js · Node.js (Express) · SQL (PostgreSQL/MySQL)  
-> **Architecture:** Multi-Tenant · Role-Based Access Control (RBAC)
+> **Version:** 2.0  
+> **Date:** 2026-03-01  
+> **Tech Stack:** React.js · Node.js (Express) · PostgreSQL (PostGIS)  
+> **Architecture:** Multi-Tenant · Role-Based Access Control (RBAC) · Geofencing
 
 ---
 
@@ -13,17 +13,18 @@
 2. [System Architecture Overview](#2-system-architecture-overview)
 3. [Multi-Tenancy Strategy](#3-multi-tenancy-strategy)
 4. [Role-Based Access Control (RBAC)](#4-role-based-access-control-rbac)
-5. [Database Schema Design (SQL)](#5-database-schema-design-sql)
-6. [Backend Architecture (Node.js)](#6-backend-architecture-nodejs)
-7. [Frontend Architecture (React.js)](#7-frontend-architecture-reactjs)
-8. [Authentication & Authorization Flow](#8-authentication--authorization-flow)
-9. [API Specification](#9-api-specification)
-10. [Case Lifecycle Workflow](#10-case-lifecycle-workflow)
-11. [Project Folder Structure](#11-project-folder-structure)
-12. [Phased Implementation Plan](#12-phased-implementation-plan)
-13. [Testing Strategy](#13-testing-strategy)
-14. [Deployment Strategy](#14-deployment-strategy)
-15. [Security Checklist](#15-security-checklist)
+5. [Geofencing & Location-Based Matching](#5-geofencing--location-based-matching)
+6. [Database Schema Design (SQL)](#6-database-schema-design-sql)
+7. [Backend Architecture (Node.js)](#7-backend-architecture-nodejs)
+8. [Frontend Architecture (React.js)](#8-frontend-architecture-reactjs)
+9. [Authentication & Authorization Flow](#9-authentication--authorization-flow)
+10. [API Specification](#10-api-specification)
+11. [Case Lifecycle Workflow](#11-case-lifecycle-workflow)
+12. [Project Folder Structure](#12-project-folder-structure)
+13. [Phased Implementation Plan](#13-phased-implementation-plan)
+14. [Testing Strategy](#14-testing-strategy)
+15. [Deployment Strategy](#15-deployment-strategy)
+16. [Security Checklist](#16-security-checklist)
 
 ---
 
@@ -37,9 +38,10 @@
 |---|-----------|-------------|
 | 1 | **Multi-Tenant Isolation** | Each organization/law-firm/NGO operates in an isolated tenant with shared infrastructure |
 | 2 | **Role-Based Dashboards** | Distinct UI and permissions for Citizen, Lawyer, Admin, and Super Admin |
-| 3 | **Case Management Workflow** | Structured lifecycle: Submission → Validation → Assignment → Aggregation → Resolution |
-| 4 | **Scalable Architecture** | Clean separation of concerns across frontend, backend, and database layers |
-| 5 | **Security First** | JWT auth, input sanitization, encrypted data, audit logging |
+| 3 | **Geofencing & Proximity Matching** | Location-aware lawyer suggestions — users see lawyers from their area/nearby areas first |
+| 4 | **Case Management Workflow** | Structured lifecycle: Submission → Validation → Assignment → Aggregation → Resolution |
+| 5 | **Scalable Architecture** | Clean separation of concerns across frontend, backend, and database layers |
+| 6 | **Security First** | JWT auth, input sanitization, encrypted data, audit logging |
 
 ---
 
@@ -170,9 +172,93 @@ This enables **dynamic permission assignment** without code changes.
 
 ---
 
-## 5. Database Schema Design (SQL)
+## 5. Geofencing & Location-Based Matching
 
-### 5.1 Entity Relationship Diagram (ERD Summary)
+### 5.1 Concept Overview
+
+Geofencing in QanoonBridge ensures that **citizens are matched with lawyers from their own area or nearby areas**. When a user submits a case, the system captures their location and suggests lawyers who operate within that geographic zone.
+
+### 5.2 How It Works
+
+```
+User Submits Case
+   → Location captured (city, district, province, optional coordinates)
+   → System queries lawyer_profiles + user_locations
+   → Filters lawyers by:
+       1. Same city (highest priority)
+       2. Same district (medium priority)
+       3. Same province (lower priority)
+       4. Radius-based (if coordinates available)
+   → Results ranked: distance → specialization match → rating → availability
+   → Top matches suggested to Admin for assignment
+   → Citizen can view nearby lawyers on map
+```
+
+### 5.3 Geographic Zone Hierarchy (Pakistan)
+
+| Level | Examples | Matching Priority |
+|-------|---------|-------------------|
+| **City/Town** | Lahore, Faisalabad, Multan | 🟢 Highest — same city |
+| **District** | Lahore District, Kasur, Sheikhupura | 🟡 Medium — nearby district |
+| **Division** | Lahore Division, Rawalpindi Division | 🟠 Lower — same division |
+| **Province** | Punjab, Sindh, KPK, Balochistan | 🔴 Fallback — same province |
+
+### 5.4 Matching Algorithm
+
+```
+Input: case.city, case.district, case.province, case.category
+
+Step 1: Find lawyers WHERE lawyer.service_city = case.city
+         AND lawyer.specialization matches case.category
+         AND lawyer.verification_status = 'verified'
+         ORDER BY rating DESC, experience_years DESC
+
+Step 2: If insufficient results → expand to same district
+Step 3: If still insufficient → expand to same province
+Step 4: (Optional) If coordinates exist → Haversine distance calc within radius
+
+Output: Ranked list of matching lawyers with distance/zone info
+```
+
+### 5.5 Lawyer Service Area Registration
+
+During registration, lawyers define where they can serve:
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `service_city` | ✅ Yes | Primary city where lawyer practices |
+| `service_district` | ✅ Yes | District of practice |
+| `service_province` | ✅ Yes | Province |
+| `additional_cities` | ❌ Optional | Other cities lawyer is willing to cover |
+| `max_radius_km` | ❌ Optional | Maximum distance willing to travel |
+| `latitude` / `longitude` | ❌ Optional | Precise office coordinates |
+
+### 5.6 User Location Capture
+
+During case submission, the citizen provides:
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `city` | ✅ Yes | City where the issue occurred |
+| `district` | ✅ Yes | District |
+| `province` | ✅ Yes | Province |
+| `address` | ❌ Optional | Street address |
+| `latitude` / `longitude` | ❌ Optional | Auto-detected or manual coordinates |
+
+### 5.7 Geofencing in the Dashboard
+
+| Role | Geofencing Feature |
+|------|---------------------|
+| **Citizen** | See nearby lawyers on map, lawyer suggestions based on area |
+| **Lawyer** | See available cases in their service area, distance indicator |
+| **Admin** | Coverage heatmap, lawyer distribution by area, assign by proximity |
+| **Super Admin** | Platform-wide geographic analytics, coverage gaps |
+
+---
+
+## 6. Database Schema Design (SQL)
+
+### 6.1 Entity Relationship Diagram (ERD Summary)
 
 ```
 tenants ─────┬──── users ──────┬──── cases
@@ -187,10 +273,14 @@ tenants ─────┬──── users ──────┬──── c
              │        │
              │   permissions
              │
+             ├──── lawyer_profiles ──── lawyer_service_areas
+             │
+             ├──── geographic_zones (cities, districts, provinces)
+             │
              └──── audit_logs
 ```
 
-### 5.2 Core Tables
+### 6.2 Core Tables
 
 #### `tenants`
 ```sql
@@ -336,7 +426,7 @@ CREATE TABLE case_aggregations (
 );
 ```
 
-#### `lawyer_profiles`
+#### `lawyer_profiles` (with geofencing fields)
 ```sql
 CREATE TABLE lawyer_profiles (
     user_id         UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -345,6 +435,14 @@ CREATE TABLE lawyer_profiles (
     specialization  VARCHAR(100),
     experience_years INTEGER DEFAULT 0,
     bio             TEXT,
+    -- Geofencing: primary service location
+    service_city    VARCHAR(100),
+    service_district VARCHAR(100),
+    service_province VARCHAR(50),
+    office_latitude  DECIMAL(10,7),
+    office_longitude DECIMAL(10,7),
+    max_radius_km   INTEGER DEFAULT 50,
+    -- Verification
     verification_status VARCHAR(20) DEFAULT 'pending'
                     CHECK (verification_status IN ('pending','verified','rejected')),
     verified_by     UUID REFERENCES users(id),
@@ -352,6 +450,40 @@ CREATE TABLE lawyer_profiles (
     cases_handled   INTEGER DEFAULT 0,
     rating          DECIMAL(3,2) DEFAULT 0.00
 );
+CREATE INDEX idx_lawyer_city ON lawyer_profiles(service_city);
+CREATE INDEX idx_lawyer_district ON lawyer_profiles(service_district);
+CREATE INDEX idx_lawyer_province ON lawyer_profiles(service_province);
+```
+
+#### `lawyer_service_areas` (additional coverage zones)
+```sql
+CREATE TABLE lawyer_service_areas (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    lawyer_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    tenant_id       UUID NOT NULL REFERENCES tenants(id),
+    city            VARCHAR(100) NOT NULL,
+    district        VARCHAR(100),
+    province        VARCHAR(50) NOT NULL,
+    is_primary      BOOLEAN DEFAULT FALSE,
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_service_area_city ON lawyer_service_areas(city);
+```
+
+#### `geographic_zones` (Pakistan locations reference)
+```sql
+CREATE TABLE geographic_zones (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    province        VARCHAR(50) NOT NULL,
+    division        VARCHAR(100),
+    district        VARCHAR(100) NOT NULL,
+    city            VARCHAR(100) NOT NULL,
+    latitude        DECIMAL(10,7),
+    longitude       DECIMAL(10,7),
+    UNIQUE(province, district, city)
+);
+CREATE INDEX idx_geo_province ON geographic_zones(province);
+CREATE INDEX idx_geo_city ON geographic_zones(city);
 ```
 
 #### `audit_logs`
@@ -390,9 +522,9 @@ CREATE TABLE notifications (
 
 ---
 
-## 6. Backend Architecture (Node.js)
+## 7. Backend Architecture (Node.js)
 
-### 6.1 Core Stack
+### 7.1 Core Stack
 
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
@@ -406,7 +538,7 @@ CREATE TABLE notifications (
 | Logging | Winston | Structured logging |
 | Rate Limiting | express-rate-limit | API rate limiting |
 
-### 6.2 Middleware Pipeline
+### 7.2 Middleware Pipeline
 
 ```
 Request
@@ -422,7 +554,7 @@ Request
 Response
 ```
 
-### 6.3 Key Middleware Details
+### 7.3 Key Middleware Details
 
 **Tenant Resolver Middleware:**
 ```
@@ -442,9 +574,9 @@ Response
 
 ---
 
-## 7. Frontend Architecture (React.js)
+## 8. Frontend Architecture (React.js)
 
-### 7.1 Core Stack
+### 8.1 Core Stack
 
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
@@ -458,7 +590,7 @@ Response
 | Icons | Lucide React | Icon set |
 | Toast | React Hot Toast | Notifications |
 
-### 7.2 Route Structure (Role-Based)
+### 8.2 Route Structure (Role-Based)
 
 ```
 /                           → Landing Page (public)
@@ -504,7 +636,7 @@ Response
   └── settings              → Platform settings
 ```
 
-### 7.3 Protected Route Component Logic
+### 8.3 Protected Route Component Logic
 
 ```
 <ProtectedRoute allowedRoles={['admin', 'super_admin']}>
@@ -520,9 +652,9 @@ Response
 
 ---
 
-## 8. Authentication & Authorization Flow
+## 9. Authentication & Authorization Flow
 
-### 8.1 Registration Flow
+### 9.1 Registration Flow
 
 ```
 Citizen Registration:
@@ -541,7 +673,7 @@ Lawyer Registration:
   5. Lawyer sees "Pending Verification" state until approved
 ```
 
-### 8.2 Login Flow
+### 9.2 Login Flow
 
 ```
 1. POST /api/auth/login { email, password, tenant_slug }
@@ -555,7 +687,7 @@ Lawyer Registration:
 5. Frontend stores tokens, redirects to role-specific dashboard
 ```
 
-### 8.3 Token Strategy
+### 9.3 Token Strategy
 
 | Token | Lifetime | Storage | Purpose |
 |-------|----------|---------|---------|
@@ -564,13 +696,13 @@ Lawyer Registration:
 
 ---
 
-## 9. API Specification
+## 10. API Specification
 
-### 9.1 API Prefix & Versioning
+### 10.1 API Prefix & Versioning
 
 All endpoints: `BASE_URL/api/v1/...`
 
-### 9.2 Core Endpoints
+### 10.2 Core Endpoints
 
 #### Auth
 | Method | Endpoint | Access | Description |
@@ -632,9 +764,19 @@ All endpoints: `BASE_URL/api/v1/...`
 | GET | `/analytics/cases` | Admin | Case analytics |
 | GET | `/analytics/platform` | Super Admin | Platform-wide stats |
 
+#### Geofencing & Location
+| Method | Endpoint | Access | Description |
+|--------|----------|--------|-------------|
+| GET | `/geofencing/nearby-lawyers` | Citizen, Admin | Get lawyers near a location (city/district/coords) |
+| GET | `/geofencing/suggest/:caseId` | Admin | Suggest best-match lawyers for a case by proximity |
+| GET | `/geofencing/zones` | Authenticated | List available geographic zones (provinces/cities) |
+| GET | `/geofencing/coverage` | Admin | Lawyer coverage heatmap data |
+| POST | `/lawyers/:id/service-areas` | Lawyer | Add/update lawyer service areas |
+| GET | `/lawyers/:id/service-areas` | Lawyer, Admin | Get lawyer's registered service areas |
+
 ---
 
-## 10. Case Lifecycle Workflow
+## 11. Case Lifecycle Workflow
 
 ```
 ┌──────────┐     ┌──────────────┐     ┌───────────┐     ┌──────────┐
@@ -677,7 +819,7 @@ All endpoints: `BASE_URL/api/v1/...`
 
 ---
 
-## 11. Project Folder Structure
+## 12. Project Folder Structure
 
 ```
 QanoonBridge/
@@ -686,19 +828,29 @@ QanoonBridge/
 │   ├── src/
 │   │   ├── assets/                  # Images, fonts, icons
 │   │   ├── components/
-│   │   │   ├── common/              # Button, Modal, Table, Card, etc.
-│   │   │   ├── layout/              # Sidebar, Navbar, Footer
-│   │   │   └── forms/               # CaseForm, LoginForm, RegisterForm
+│   │   │   ├── common/              # Button, Modal, Table, Card, Spinner, etc.
+│   │   │   ├── layout/              # Sidebar, Navbar, Header, Footer
+│   │   │   ├── forms/               # CaseForm, LoginForm, RegisterForm
+│   │   │   └── maps/                # LawyerMap, CoverageMap, LocationPicker
 │   │   ├── pages/
 │   │   │   ├── auth/                # Login, Register, ForgotPassword
 │   │   │   ├── citizen/             # Citizen dashboard pages
 │   │   │   ├── lawyer/              # Lawyer dashboard pages
 │   │   │   ├── admin/               # Admin dashboard pages
 │   │   │   └── super-admin/         # Super Admin pages
-│   │   ├── hooks/                   # useAuth, useCases, useTenant, etc.
-│   │   ├── context/                 # AuthContext, TenantContext
+│   │   ├── hooks/                   # useAuth, useCases, useTenant, useGeofencing, etc.
+│   │   ├── context/                 # AuthContext, TenantContext, LocationContext
 │   │   ├── services/                # API service functions (axios)
+│   │   │   ├── authService.js       # Auth API calls
+│   │   │   ├── caseService.js       # Case API calls
+│   │   │   ├── userService.js       # User API calls
+│   │   │   ├── lawyerService.js     # Lawyer API calls
+│   │   │   └── geofencingService.js # Geofencing/location API calls
 │   │   ├── utils/                   # Helpers, formatters, constants
+│   │   │   ├── constants.js         # App-wide constants
+│   │   │   ├── formatters.js        # Date, currency, text formatters
+│   │   │   ├── validators.js        # Zod schemas for forms
+│   │   │   └── locationUtils.js     # Haversine, geo helpers
 │   │   ├── guards/                  # ProtectedRoute, RoleGuard
 │   │   ├── styles/                  # Global CSS, theme variables
 │   │   ├── App.jsx
@@ -710,6 +862,9 @@ QanoonBridge/
 ├── server/                          # Node.js Backend
 │   ├── src/
 │   │   ├── config/                  # DB config, env vars, constants
+│   │   │   ├── db.js                # Knex connection setup
+│   │   │   ├── env.js               # Environment variable loader
+│   │   │   └── constants.js         # App-wide constants
 │   │   ├── middleware/
 │   │   │   ├── auth.js              # JWT verification
 │   │   │   ├── tenantResolver.js    # Tenant context injection
@@ -721,23 +876,46 @@ QanoonBridge/
 │   │   │   ├── case.routes.js
 │   │   │   ├── user.routes.js
 │   │   │   ├── lawyer.routes.js
+│   │   │   ├── geofencing.routes.js  # Geofencing & location routes
 │   │   │   ├── aggregation.routes.js
 │   │   │   ├── tenant.routes.js
 │   │   │   └── analytics.routes.js
-│   │   ├── controllers/             # Route handlers (business logic)
-│   │   ├── services/                # Reusable business logic
-│   │   ├── models/                  # Knex table references / Sequelize models
+│   │   ├── controllers/
+│   │   │   ├── auth.controller.js
+│   │   │   ├── case.controller.js
+│   │   │   ├── user.controller.js
+│   │   │   ├── lawyer.controller.js
+│   │   │   ├── geofencing.controller.js  # Proximity matching logic
+│   │   │   ├── aggregation.controller.js
+│   │   │   ├── tenant.controller.js
+│   │   │   └── analytics.controller.js
+│   │   ├── services/
+│   │   │   ├── auth.service.js
+│   │   │   ├── case.service.js
+│   │   │   ├── geofencing.service.js     # Haversine, zone matching
+│   │   │   ├── notification.service.js
+│   │   │   └── email.service.js
+│   │   ├── models/                  # Knex table references
 │   │   ├── validators/              # Joi/Zod schemas per route
-│   │   ├── utils/                   # JWT helpers, email sender, etc.
+│   │   ├── utils/
+│   │   │   ├── jwt.js               # Token generation/verification
+│   │   │   ├── hash.js              # Password hashing
+│   │   │   ├── email.js             # Email sender utility
+│   │   │   └── geo.js               # Haversine distance calculator
 │   │   └── app.js                   # Express app setup
 │   ├── migrations/                  # Knex migration files (SQL schema)
-│   ├── seeds/                       # Seed data (default roles, permissions, admin)
+│   ├── seeds/
+│   │   ├── 01_roles_permissions.js  # Default roles & permissions
+│   │   ├── 02_super_admin.js        # Default super admin user
+│   │   ├── 03_default_tenant.js     # Default tenant
+│   │   └── 04_geographic_zones.js   # Pakistan cities/districts seed data
 │   ├── .env
 │   ├── knexfile.js
 │   └── package.json
 │
 ├── database/
-│   └── schema.sql                   # Full SQL schema reference
+│   ├── schema.sql                   # Full SQL schema reference
+│   └── geo_seed.sql                 # Pakistan geographic zones seed SQL
 │
 ├── docs/
 │   ├── ROADMAP.md                   # This file
@@ -751,16 +929,16 @@ QanoonBridge/
 
 ---
 
-## 12. Phased Implementation Plan
+## 13. Phased Implementation Plan
 
 ### Phase 1: Foundation (Week 1–2)
 
 | # | Task | Details |
 |---|------|---------|
 | 1.1 | Project scaffolding | Init React (Vite) + Node.js (Express) projects |
-| 1.2 | Database setup | Install PostgreSQL/MySQL, create DB, run schema |
-| 1.3 | SQL migrations | Create all tables using Knex migrations |
-| 1.4 | Seed data | Default roles, permissions, 1 tenant, 1 super admin |
+| 1.2 | Database setup | Install PostgreSQL, create DB, run schema |
+| 1.3 | SQL migrations | Create all tables using Knex migrations (incl. geofencing tables) |
+| 1.4 | Seed data | Default roles, permissions, 1 tenant, 1 super admin, geographic zones |
 | 1.5 | Environment config | `.env` files for both client & server |
 | 1.6 | Git setup | Repository, `.gitignore`, initial commit |
 
@@ -781,21 +959,23 @@ QanoonBridge/
 | # | Task | Details |
 |---|------|---------|
 | 3.1 | Citizen dashboard | Overview cards (total cases, statuses) |
-| 3.2 | Case submission form | Multi-step form with category selection |
+| 3.2 | Case submission form | Multi-step form with category + **location selection** |
 | 3.3 | Case listing | Citizen's own cases with filters & search |
 | 3.4 | Case detail page | Timeline view, status tracker, comments |
 | 3.5 | Document upload | File upload for case evidence/documents |
 | 3.6 | Notifications | In-app notification list |
+| 3.7 | **Nearby lawyers view** | **Map/list of suggested lawyers near user's area** |
 
 ### Phase 4: Lawyer Module (Week 4–5)
 
 | # | Task | Details |
 |---|------|---------|
 | 4.1 | Lawyer dashboard | Stats, assigned cases, pending actions |
-| 4.2 | Available cases | Browse & filter validated cases |
+| 4.2 | Available cases | Browse & filter validated cases **in service area** |
 | 4.3 | Case management | Accept case, update status, add comments |
-| 4.4 | Lawyer profile | Extended profile with verification status |
+| 4.4 | Lawyer profile | Extended profile with verification + **service area setup** |
 | 4.5 | Case progress updates | Status transitions with notes |
+| 4.6 | **Service area management** | **Register/edit cities and districts lawyer covers** |
 
 ### Phase 5: Admin Module (Week 5–6)
 
@@ -805,9 +985,10 @@ QanoonBridge/
 | 5.2 | User management | List, search, activate/deactivate, role change |
 | 5.3 | Lawyer verification | Review queue, approve/reject with notes |
 | 5.4 | Case oversight | All cases table with bulk actions |
-| 5.5 | Case aggregation | Group similar cases, assign lead lawyer |
-| 5.6 | Audit logs | Searchable audit trail viewer |
-| 5.7 | Tenant settings | Configurable tenant preferences |
+| 5.5 | Case aggregation | Group similar cases **by area**, assign lead lawyer |
+| 5.6 | **Geofencing admin** | **Assign lawyers by proximity, view coverage map** |
+| 5.7 | Audit logs | Searchable audit trail viewer |
+| 5.8 | Tenant settings | Configurable tenant preferences |
 
 ### Phase 6: Super Admin Module (Week 6–7)
 
@@ -833,7 +1014,7 @@ QanoonBridge/
 
 ---
 
-## 13. Testing Strategy
+## 14. Testing Strategy
 
 | Level | Tool | Coverage |
 |-------|------|----------|
@@ -852,10 +1033,13 @@ QanoonBridge/
 - [ ] Tenant isolation: User in Tenant A cannot see Tenant B data
 - [ ] RBAC: Citizen cannot access admin routes
 - [ ] Expired JWT returns 401, invalid role returns 403
+- [ ] **Geofencing: Citizen sees only nearby lawyers based on city/district**
+- [ ] **Geofencing: Lawyer sees cases only in their service area**
+- [ ] **Geofencing: Proximity ranking works correctly (same city > district > province)**
 
 ---
 
-## 14. Deployment Strategy
+## 15. Deployment Strategy
 
 ### Environment Setup
 
@@ -882,7 +1066,7 @@ Tag release  → Lint → Test → Build → Deploy (production)
 
 ---
 
-## 15. Security Checklist
+## 16. Security Checklist
 
 - [ ] Passwords hashed with bcrypt (salt rounds: 12)
 - [ ] JWT stored in httpOnly cookies (not localStorage)
@@ -899,23 +1083,25 @@ Tag release  → Lint → Test → Build → Deploy (production)
 - [ ] Audit logging on all sensitive actions
 - [ ] Environment variables for all secrets (never committed)
 - [ ] HTTPS enforced in production
+- [ ] **User location data encrypted at rest**
+- [ ] **Geofencing queries scoped by tenant_id**
 
 ---
 
 ## Summary — Implementation Priority
 
 ```
-1. ██████████████████████████████ Foundation & DB Setup
+1. ██████████████████████████████ Foundation & DB Setup (incl. Geofencing tables)
 2. ██████████████████████████     Auth & RBAC System
-3. ████████████████████████       Citizen Module
-4. ██████████████████████         Lawyer Module
-5. ████████████████████           Admin Module
+3. ████████████████████████       Citizen Module + Location Capture
+4. ██████████████████████         Lawyer Module + Service Area Setup
+5. ████████████████████           Admin Module + Geofencing Admin
 6. ██████████████████             Super Admin Module
 7. ████████████████               Polish, Testing & Deploy
 ```
 
-> **Next Step:** Begin **Phase 1 — Foundation** by scaffolding the React + Node.js projects and setting up the SQL database schema.
+> **Next Step:** Begin **Phase 1 — Foundation** by scaffolding the React + Node.js projects, setting up the PostgreSQL database schema (including geofencing tables), and seeding Pakistan's geographic zones data.
 
 ---
 
-*Document maintained by the QanoonBridge development team.*
+*Document maintained by the QanoonBridge development team. Updated: 2026-03-01*

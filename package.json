@@ -1,0 +1,17 @@
+{
+  "name": "qanoonbridge",
+  "version": "1.0.0",
+  "description": "QanoonBridge - A Digital Legal Access & Case Aggregation Platform for Pakistan",
+  "private": true,
+  "scripts": {
+    "dev:client": "cd client && npm run dev",
+    "dev:server": "cd server && npm run dev",
+    "install:all": "npm install && cd client && npm install && cd ../server && npm install",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\""
+  },
+  "keywords": ["legal-tech", "pakistan", "case-management", "multi-tenant"],
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
