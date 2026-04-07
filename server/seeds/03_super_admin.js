@@ -14,13 +14,15 @@ exports.seed = async function (knex) {
     }
 
     // Hash password
-    const passwordHash = await bcrypt.hash('admin123', 12);
+    const adminEmail = process.env.SUPER_ADMIN_EMAIL || 'admin@example.com';
+    const adminPassword = process.env.SUPER_ADMIN_PASSWORD || 'temporary-local-only';
+    const passwordHash = await bcrypt.hash(adminPassword, 12);
 
     // Insert super admin user
     await knex('users').insert([
         {
             tenant_id: tenant.id,
-            email: 'admin@qanoonbridge.com',
+            email: adminEmail,
             password_hash: passwordHash,
             full_name: 'Super Admin',
             phone: '+92-300-1234567',
@@ -30,5 +32,5 @@ exports.seed = async function (knex) {
         },
     ]);
 
-    console.log('Super Admin created: admin@qanoonbridge.com / admin123');
+    console.log(`Super Admin created: ${adminEmail} / ${adminPassword}`);
 };

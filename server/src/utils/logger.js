@@ -9,7 +9,7 @@ const logger = winston.createLogger({
         winston.format.splat(),
         winston.format.json()
     ),
-    defaultMeta: { service: 'qanoonbridge-api' },
+    defaultMeta: { service: process.env.SERVICE_NAME || 'api-service' },
     transports: [
         new winston.transports.File({ filename: 'logs/error.log', level: 'error' }),
         new winston.transports.File({ filename: 'logs/combined.log' }),
