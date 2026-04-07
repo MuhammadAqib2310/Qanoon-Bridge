@@ -19,25 +19,25 @@ export default function FindLawyers() {
       </div>
 
       {/* Search Header */}
-      <div className="crm-card" style={{ padding: '24px', marginBottom: '24px', background: '#01411C' }}>
+      <div className="crm-card" style={{ padding: '24px', marginBottom: '24px', background: '#f8fafc', border: '1px solid var(--border)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '12px' }}>
           <div style={{ position: 'relative' }}>
-            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
             <input 
               type="text" 
               placeholder="Search by name or specialty..." 
-              style={{ width: '100%', padding: '12px 12px 12px 40px', borderRadius: '8px', border: 'none', fontSize: '14px' }}
+              style={{ width: '100%', padding: '12px 12px 12px 40px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '14px', background: '#ffffff', color: '#0f172a' }}
             />
           </div>
           <div style={{ position: 'relative' }}>
-            <MapPin size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+            <MapPin size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
             <input 
               type="text" 
               placeholder="Location (e.g. Lahore)..." 
-              style={{ width: '100%', padding: '12px 12px 12px 40px', borderRadius: '8px', border: 'none', fontSize: '14px' }}
+              style={{ width: '100%', padding: '12px 12px 12px 40px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '14px', background: '#ffffff', color: '#0f172a' }}
             />
           </div>
-          <button className="btn-secondary" style={{ padding: '0 24px', fontWeight: '700' }}>
+          <button className="btn-primary" style={{ padding: '0 24px', fontWeight: '700' }}>
             Search Aid
           </button>
         </div>

@@ -20,6 +20,9 @@ import {
   User,
   Bell,
   ChevronDown,
+  BarChart3,
+  Database,
+  ClipboardList,
 } from 'lucide-react';
 
 interface SidebarLinkProps {
@@ -49,23 +52,29 @@ const menuItems = {
     { icon: LayoutDashboard, label: 'Overview', href: '/dashboard/citizen' },
     { icon: FileText, label: 'My Cases', href: '/dashboard/citizen/cases' },
     { icon: MapPin, label: 'Find Lawyers', href: '/dashboard/citizen/find' },
+    { icon: Bell, label: 'Notifications', href: '/dashboard/citizen/notifications' },
     { icon: User, label: 'Profile', href: '/dashboard/citizen/profile' },
   ],
   lawyer: [
     { icon: LayoutDashboard, label: 'Dashboard', href: '/dashboard/lawyer' },
     { icon: Scale, label: 'Active Cases', href: '/dashboard/lawyer/cases' },
     { icon: Globe, label: 'Area Coverage', href: '/dashboard/lawyer/coverage' },
+    { icon: Bell, label: 'Notifications', href: '/dashboard/lawyer/notifications' },
     { icon: User, label: 'Profile', href: '/dashboard/lawyer/profile' },
   ],
   admin: [
     { icon: LayoutDashboard, label: 'Overview', href: '/dashboard/admin' },
     { icon: Users, label: 'Lawyer Verification', href: '/dashboard/admin/verify' },
     { icon: Landmark, label: 'Case Aggregation', href: '/dashboard/admin/aggregate' },
+    { icon: ClipboardList, label: 'User Management', href: '/dashboard/admin/users' },
+    { icon: BarChart3, label: 'Analytics', href: '/dashboard/admin/analytics' },
     { icon: Settings, label: 'Settings', href: '/dashboard/admin/settings' },
   ],
   'super_admin': [
     { icon: Shield, label: 'Master View', href: '/dashboard/super-admin' },
     { icon: Globe, label: 'Region Stats', href: '/dashboard/super-admin/regions' },
+    { icon: Database, label: 'Tenants', href: '/dashboard/super-admin/tenants' },
+    { icon: FileText, label: 'Audit Logs', href: '/dashboard/super-admin/audit' },
     { icon: Settings, label: 'Global Config', href: '/dashboard/super-admin/config' },
   ],
 };

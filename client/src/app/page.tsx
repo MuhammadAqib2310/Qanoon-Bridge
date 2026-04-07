@@ -1,41 +1,38 @@
 'use client';
 
 import Link from 'next/link';
-import { Scale, Users, MapPin, TrendingUp, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark } from 'lucide-react';
+import { Scale, Users, MapPin, TrendingUp, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, ChevronRight, Activity, Zap } from 'lucide-react';
 
 export default function Home() {
   return (
-    <div style={{ minHeight: '100vh', background: '#ffffff' }}>
+    <div className="hero-gradient" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Navigation */}
-      <nav style={{
-        borderBottom: '1px solid #e5e7eb', background: '#ffffff',
-        position: 'sticky', top: 0, zIndex: 50
+      <nav className="glass-nav" style={{
+        position: 'sticky', top: 0, zIndex: 50, transition: 'all 0.3s ease'
       }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px', height: '60px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
-            <div style={{ width: '32px', height: '32px', background: '#01411C', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Scale size={16} color="white" />
+        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px', height: '70px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
+            <div style={{ 
+              width: '40px', height: '40px', overflow: 'hidden', borderRadius: '8px',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+              border: '2px solid var(--pak-green)'
+            }}>
+              <img 
+                src="/QanoonBridge.jpeg" 
+                alt="QanoonBridge Logo" 
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+              />
             </div>
-            <span style={{ fontSize: '15px', fontWeight: '700', color: '#01411C' }}>QanoonBridge</span>
+            <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.02em', fontFamily: 'var(--font-display)' }}>QanoonBridge</span>
           </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Link href="/contact" style={{ padding: '8px 14px', fontSize: '13px', fontWeight: '500', color: '#374151', textDecoration: 'none' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <Link href="/contact" style={{ fontSize: '14px', fontWeight: '500', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s' }}>
               Contact
             </Link>
-            <Link href="/privacy-policy" style={{ padding: '8px 14px', fontSize: '13px', fontWeight: '500', color: '#374151', textDecoration: 'none' }}>
-              Privacy
-            </Link>
-            <Link href="/login" style={{
-              padding: '8px 16px', background: '#f9fafb', border: '1px solid #e5e7eb',
-              borderRadius: '6px', fontSize: '13px', fontWeight: '500', color: '#374151',
-              textDecoration: 'none'
-            }}>
+            <Link href="/login" className="btn-secondary">
               Sign In
             </Link>
-            <Link href="/register" style={{
-              padding: '8px 16px', background: '#01411C', borderRadius: '6px',
-              fontSize: '13px', fontWeight: '500', color: '#ffffff', textDecoration: 'none'
-            }}>
+            <Link href="/register" className="btn-primary">
               Get Started
             </Link>
           </div>
@@ -43,187 +40,204 @@ export default function Home() {
       </nav>
 
       {/* Hero Section */}
-      <section style={{ background: '#ffffff', padding: '80px 24px 60px' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div style={{ maxWidth: '720px' }}>
+      <section style={{ padding: '100px 24px 80px', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '-10%', right: '-5%', width: '500px', height: '500px', background: 'radial-gradient(circle, rgba(1,65,28,0.06) 0%, rgba(255,255,255,0) 70%)', borderRadius: '50%', zIndex: 0 }} />
+        <div style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '64px', alignItems: 'center' }}>
+          <div className="animate-fade-in-up">
             <div style={{
               display: 'inline-flex', alignItems: 'center', gap: '8px',
-              padding: '6px 12px', background: '#f0faf4', border: '1px solid #dcf5e7',
-              borderRadius: '4px', marginBottom: '24px'
+              padding: '8px 16px', background: '#f0faf4', border: '1px solid #dcf5e7',
+              borderRadius: '99px', marginBottom: '24px', boxShadow: '0 2px 10px rgba(1,65,28,0.05)'
             }}>
-              <Landmark size={13} color="#01411C" />
-              <span style={{ fontSize: '12px', fontWeight: '600', color: '#01411C', letterSpacing: '0.03em' }}>
-                Digital Legal Portal of Pakistan
+              <Shield size={14} color="#059669" />
+              <span style={{ fontSize: '13px', fontWeight: '600', color: '#059669', letterSpacing: '0.02em', textTransform: 'uppercase' }}>
+                Secure Legal Portal of Pakistan
               </span>
             </div>
 
-            <h1 style={{
-              fontSize: '48px', fontWeight: '700', color: '#111827',
-              lineHeight: '1.15', letterSpacing: '-0.02em', margin: '0 0 20px'
+            <h1 className="gradient-text font-display" style={{
+              fontSize: '64px', fontWeight: '800',
+              lineHeight: '1.1', letterSpacing: '-0.03em', margin: '0 0 24px'
             }}>
-              Legal Access,<br />
-              <span style={{ color: '#01411C' }}>Simplified.</span>
+              Legal Access, <br />
+              <span style={{ background: 'linear-gradient(135deg, var(--pak-green) 0%, #059669 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Elevated.</span>
             </h1>
 
             <p style={{
-              fontSize: '17px', color: '#6b7280', lineHeight: '1.7',
-              margin: '0 0 36px', maxWidth: '560px'
+              fontSize: '18px', color: '#64748b', lineHeight: '1.7',
+              margin: '0 0 40px', maxWidth: '540px'
             }}>
-              A centralized, government-aligned platform connecting citizens with verified legal practitioners.
-              Case aggregation, jurisdiction matching, and digital filings — all in one place.
+              A state-of-the-art case management and lawyer matching platform. Redefining legal access with precision geofencing, verified professionals, and powerful analytics.
             </p>
 
-            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-              <Link href="/register?role=citizen" style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                padding: '12px 24px', background: '#01411C', borderRadius: '6px',
-                fontSize: '14px', fontWeight: '600', color: '#ffffff', textDecoration: 'none'
-              }}>
-                <FileText size={15} />
+            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+              <Link href="/register?role=citizen" className="btn-primary" style={{ padding: '14px 28px', fontSize: '15px' }}>
+                <FileText size={18} />
                 Submit a Case
-                <ArrowRight size={15} />
+                <ArrowRight size={18} />
               </Link>
-              <Link href="/register?role=lawyer" style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                padding: '12px 24px', background: '#ffffff', border: '1px solid #e5e7eb',
-                borderRadius: '6px', fontSize: '14px', fontWeight: '600', color: '#374151',
-                textDecoration: 'none'
-              }}>
-                <Shield size={15} />
-                Join as Lawyer
-                <ArrowRight size={15} />
+              <Link href="/register?role=lawyer" className="btn-secondary" style={{ padding: '14px 28px', fontSize: '15px' }}>
+                <Scale size={18} />
+                Join as Professional
               </Link>
             </div>
 
-            <div style={{ display: 'flex', gap: '24px', marginTop: '36px' }}>
+            <div style={{ display: 'flex', gap: '32px', marginTop: '48px', paddingTop: '32px', borderTop: '1px solid var(--border)' }}>
               {[
                 { icon: CheckCircle, text: 'Verified Advocates' },
-                { icon: Shield, text: 'Secure Data Isolation' },
+                { icon: Shield, text: 'Data Isolation' },
                 { icon: Globe, text: 'National Coverage' },
               ].map(({ icon: Icon, text }, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Icon size={14} color="#01411C" />
-                  <span style={{ fontSize: '12px', fontWeight: '500', color: '#6b7280' }}>{text}</span>
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Icon size={16} color="#059669" />
+                  <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>{text}</span>
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="animate-fade-in-up delay-200" style={{ position: 'relative' }}>
+            <div className="glass-card" style={{ padding: '32px', borderRadius: '24px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+                <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#0f172a', margin: 0 }}>Recent Activities</h3>
+                <Activity size={20} color="#059669" />
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {[
+                  { title: 'Case #4920 Assigned', time: 'Just now', type: 'match' },
+                  { title: 'New Lawyer Verified - Lahore', time: '2m ago', type: 'verify' },
+                  { title: 'Hearing Scheduled', time: '15m ago', type: 'update' },
+                ].map((item, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', background: '#f8fafc', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                    <div style={{
+                      width: '40px', height: '40px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      background: item.type === 'match' ? '#eff6ff' : item.type === 'verify' ? '#ecfdf5' : '#fefce8'
+                    }}>
+                      {item.type === 'match' ? <MapPin size={18} color="#2563eb" /> : item.type === 'verify' ? <Shield size={18} color="#059669" /> : <Zap size={18} color="#ca8a04" />}
+                    </div>
+                    <div>
+                      <h4 style={{ margin: '0 0 4px 0', fontSize: '14px', fontWeight: '600', color: '#0f172a' }}>{item.title}</h4>
+                      <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>{item.time}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            {/* Floating Element */}
+            <div className="glass-card" style={{ position: 'absolute', bottom: '-20px', left: '-40px', padding: '20px', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '16px', animation: 'fade-in-up 1s ease-out 0.5s both' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#dcf5e7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Landmark size={24} color="#01411C" />
+              </div>
+              <div>
+                <p style={{ fontSize: '13px', fontWeight: '600', color: '#64748b', margin: '0 0 4px 0' }}>Jurisdiction Match</p>
+                <p style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: 0 }}>99.8% Accuracy</p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Stats Bar */}
-      <section style={{ background: '#f9fafb', borderTop: '1px solid #e5e7eb', borderBottom: '1px solid #e5e7eb', padding: '32px 24px' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px' }}>
+      {/* Stats Section */}
+      <section style={{ padding: '60px 24px', background: '#ffffff', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
+        <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '32px' }}>
           {[
             { label: 'Active Legal Cases', value: '15,000+' },
             { label: 'Verified Lawyers', value: '2,500+' },
             { label: 'Districts Served', value: '140+' },
             { label: 'Platform Uptime', value: '99.9%' },
           ].map((stat, i) => (
-            <div key={i} style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '28px', fontWeight: '700', color: '#01411C', marginBottom: '4px' }}>
+            <div key={i} className="stat-card" style={{ textAlign: 'center', padding: '32px 20px' }}>
+              <div style={{ fontSize: '36px', fontWeight: '800', background: 'linear-gradient(135deg, var(--pak-green) 0%, #059669 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: '8px', fontFamily: 'var(--font-display)' }}>
                 {stat.value}
               </div>
-              <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>{stat.label}</div>
+              <div style={{ fontSize: '14px', color: '#64748b', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.label}</div>
             </div>
           ))}
         </div>
       </section>
 
       {/* Features */}
-      <section style={{ padding: '72px 24px', background: '#ffffff' }}>
+      <section style={{ padding: '100px 24px', background: '#f8fafc' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div style={{ marginBottom: '48px' }}>
-            <h2 style={{ fontSize: '28px', fontWeight: '700', color: '#111827', margin: '0 0 8px', letterSpacing: '-0.01em' }}>
-              Core Platform Features
+          <div style={{ textAlign: 'center', marginBottom: '64px', maxWidth: '600px', margin: '0 auto 64px' }}>
+            <h2 className="font-display" style={{ fontSize: '36px', fontWeight: '800', color: '#0f172a', margin: '0 0 16px', letterSpacing: '-0.02em' }}>
+              Core Infrastructure
             </h2>
-            <p style={{ fontSize: '15px', color: '#6b7280', margin: 0 }}>
-              Built for reliability, legal integrity, and national scale.
+            <p style={{ fontSize: '16px', color: '#64748b', margin: 0, lineHeight: '1.6' }}>
+              Built for reliability, legal integrity, and national scale. Experience the most advanced legal CRM architecture.
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '32px' }}>
             {[
               {
                 icon: Scale,
-                title: 'Case Management',
-                description: 'Full lifecycle tracking from submission to resolution with complete audit trails.',
+                title: 'Lifecycle Tracking',
+                description: 'Full case management from submission to resolution with immutable audit trails and real-time updates.',
+              },
+              {
+                icon: MapPin,
+                title: 'Geospatial Routing',
+                description: 'Automated jurisdiction detection to seamlessly connect users with localized, relevant legal aid.',
               },
               {
                 icon: Users,
                 title: 'Identity Verification',
-                description: 'Rigorous onboarding for legal professionals through bar license validation.',
+                description: 'Rigorous multi-step onboarding for legal professionals through bar license validation.',
               },
-              {
-                icon: MapPin,
-                title: 'Geospatial Matching',
-                description: 'Automated jurisdiction detection to connect users with localized legal aid.',
-              },
-              {
-                icon: TrendingUp,
-                title: 'Case Aggregation',
-                description: 'Intelligent grouping of similar issues for collective legal representation.',
-              },
-            ].map(({ icon: Icon, title, description }) => (
-              <div key={title} style={{
-                padding: '24px', background: '#ffffff', border: '1px solid #e5e7eb',
-                borderRadius: '8px'
-              }}>
+            ].map(({ icon: Icon, title, description }, idx) => (
+              <div key={title} className="crm-card" style={{ padding: '40px', position: 'relative', overflow: 'hidden' }}>
+                <div style={{ position: 'absolute', top: '-20px', right: '-20px', width: '100px', height: '100px', background: 'radial-gradient(circle, rgba(1,65,28,0.05) 0%, rgba(255,255,255,0) 70%)', borderRadius: '50%' }} />
                 <div style={{
-                  width: '36px', height: '36px', background: '#f0faf4', borderRadius: '6px',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px'
+                  width: '56px', height: '56px', background: '#ecfdf5', borderRadius: '16px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px',
+                  boxShadow: '0 4px 10px rgba(5, 150, 105, 0.1)'
                 }}>
-                  <Icon size={18} color="#01411C" />
+                  <Icon size={24} color="#059669" />
                 </div>
-                <h3 style={{ fontSize: '14px', fontWeight: '600', color: '#111827', margin: '0 0 8px' }}>{title}</h3>
-                <p style={{ fontSize: '13px', color: '#6b7280', margin: 0, lineHeight: '1.6' }}>{description}</p>
+                <h3 style={{ fontSize: '20px', fontWeight: '700', color: '#0f172a', margin: '0 0 12px' }}>{title}</h3>
+                <p style={{ fontSize: '15px', color: '#64748b', margin: 0, lineHeight: '1.6' }}>{description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Green CTA Section — 25% green accent */}
-      <section style={{ padding: '64px 24px', background: '#f9fafb', borderTop: '1px solid #e5e7eb' }}>
+      {/* CTA Section */}
+      <section style={{ padding: '80px 24px', background: '#ffffff' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
           <div style={{
-            background: '#01411C', borderRadius: '12px', padding: '48px',
-            display: 'grid', gridTemplateColumns: '1fr auto', gap: '48px', alignItems: 'center'
+            background: 'linear-gradient(135deg, #01411C 0%, #002e14 100%)', 
+            borderRadius: '24px', padding: '64px',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
+            boxShadow: '0 20px 40px -10px rgba(1,65,28,0.4)', position: 'relative', overflow: 'hidden'
           }}>
-            <div>
-              <h2 style={{ fontSize: '28px', fontWeight: '700', color: '#ffffff', margin: '0 0 12px', letterSpacing: '-0.01em' }}>
-                National Geofencing System
-              </h2>
-              <p style={{ fontSize: '15px', color: 'rgba(255,255,255,0.75)', margin: '0 0 24px', lineHeight: '1.6' }}>
-                Pakistan's first district-specific lawyer matching platform. Province-level jurisdictions,
-                proximity-based legal expert ranking, and real-time judicial analysis.
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {['Province & City Level Jurisdictions', 'Proximity-based Legal Expert Ranking', 'Real-time Judicial Heatmap Analysis'].map((item, i) => (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <div style={{ width: '5px', height: '5px', background: '#4ade80', borderRadius: '50%', flexShrink: 0 }} />
-                    <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)' }}>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flexShrink: 0 }}>
+            <div style={{ position: 'absolute', top: '-50%', left: '-10%', width: '600px', height: '600px', background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)', borderRadius: '50%' }} />
+            
+            <h2 className="font-display" style={{ fontSize: '40px', fontWeight: '800', color: '#ffffff', margin: '0 0 20px', letterSpacing: '-0.02em', position: 'relative', zIndex: 1 }}>
+              Ready to Access Justice?
+            </h2>
+            <p style={{ fontSize: '18px', color: 'rgba(255,255,255,0.8)', margin: '0 0 40px', maxWidth: '600px', lineHeight: '1.6', position: 'relative', zIndex: 1 }}>
+              Join Pakistan's first district-specific lawyer matching platform. Province-level jurisdictions and real-time judicial analysis powered by AI.
+            </p>
+            <div style={{ display: 'flex', gap: '20px', position: 'relative', zIndex: 1 }}>
               <Link href="/register?role=citizen" style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px',
-                padding: '12px 24px', background: '#ffffff', borderRadius: '6px',
-                fontSize: '14px', fontWeight: '600', color: '#01411C', textDecoration: 'none',
-                whiteSpace: 'nowrap'
+                display: 'inline-flex', alignItems: 'center', gap: '10px',
+                padding: '16px 32px', background: '#ffffff', borderRadius: '12px',
+                fontSize: '16px', fontWeight: '700', color: '#01411C', textDecoration: 'none',
+                boxShadow: '0 10px 25px rgba(0,0,0,0.2)', transition: 'transform 0.2s'
               }}>
-                <FileText size={14} />
+                <FileText size={20} />
                 File a Case Now
               </Link>
               <Link href="/login" style={{
-                display: 'inline-flex', alignItems: 'center', gap: '8px', justifyContent: 'center',
-                padding: '12px 24px', background: 'rgba(255,255,255,0.12)', borderRadius: '6px',
-                fontSize: '14px', fontWeight: '600', color: '#ffffff', textDecoration: 'none',
-                border: '1px solid rgba(255,255,255,0.2)'
+                display: 'inline-flex', alignItems: 'center', gap: '10px',
+                padding: '16px 32px', background: 'rgba(255,255,255,0.1)', borderRadius: '12px',
+                fontSize: '16px', fontWeight: '700', color: '#ffffff', textDecoration: 'none',
+                border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)'
               }}>
-                Sign In to Portal
+                Sign In Portal
               </Link>
             </div>
           </div>
@@ -231,59 +245,79 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer style={{ background: '#ffffff', borderTop: '1px solid #e5e7eb', padding: '40px 24px 24px' }}>
+      <footer style={{ background: '#f8fafc', borderTop: '1px solid var(--border)', padding: '60px 24px 32px', marginTop: 'auto' }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '40px', marginBottom: '32px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '48px', marginBottom: '48px' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                <div style={{ width: '28px', height: '28px', background: '#01411C', borderRadius: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Scale size={14} color="white" />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+                <div style={{ 
+                  width: '32px', height: '32px', overflow: 'hidden', borderRadius: '6px',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                  border: '1.5px solid var(--pak-green)'
+                }}>
+                  <img 
+                    src="/QanoonBridge.jpeg" 
+                    alt="QanoonBridge Logo" 
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                  />
                 </div>
-                <span style={{ fontSize: '14px', fontWeight: '700', color: '#01411C' }}>QanoonBridge</span>
+                <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', fontFamily: 'var(--font-display)' }}>QanoonBridge</span>
               </div>
-              <p style={{ fontSize: '13px', color: '#6b7280', maxWidth: '320px', lineHeight: '1.6', margin: 0 }}>
-                The official digital gateway for legal empowerment in Pakistan. Bridging citizens and the legal system with integrity.
+              <p style={{ fontSize: '14px', color: '#64748b', maxWidth: '300px', lineHeight: '1.7', margin: 0 }}>
+                The official digital gateway for legal empowerment in Pakistan. Bridging citizens and the legal system with unmatched integrity and precision.
               </p>
             </div>
             <div>
-              <h4 style={{ fontSize: '11px', fontWeight: '600', color: '#111827', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 14px' }}>
-                Portal
+              <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 20px' }}>
+                Platform
               </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {[
-                  { label: 'Sign In', href: '/login' },
-                  { label: 'Register', href: '/register' },
-                  { label: 'Contact', href: '/contact' },
-                ].map(({ label, href }) => (
-                  <Link key={href} href={href} style={{ fontSize: '13px', color: '#6b7280', textDecoration: 'none' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {['Sign In', 'Register', 'Cases', 'Lawyer Directory'].map(label => (
+                  <Link key={label} href="/" style={{ fontSize: '14px', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s' }}>
                     {label}
                   </Link>
                 ))}
               </div>
             </div>
             <div>
-              <h4 style={{ fontSize: '11px', fontWeight: '600', color: '#111827', textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 14px' }}>
+              <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 20px' }}>
+                Company
+              </h4>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {['About Us', 'Contact', 'Careers', 'Press'].map(label => (
+                  <Link key={label} href={label === 'Contact' ? '/contact' : '/'} style={{ fontSize: '14px', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s' }}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 20px' }}>
                 Legal
               </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {[
                   { label: 'Privacy Policy', href: '/privacy-policy' },
+                  { label: 'Terms of Service', href: '/terms' },
                   { label: 'Copyright', href: '/copyright' },
                 ].map(({ label, href }) => (
-                  <Link key={href} href={href} style={{ fontSize: '13px', color: '#6b7280', textDecoration: 'none' }}>
+                  <Link key={href} href={href} style={{ fontSize: '14px', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s' }}>
                     {label}
                   </Link>
                 ))}
               </div>
             </div>
           </div>
-          <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '12px', color: '#9ca3af' }}>
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '13px', color: '#94a3b8' }}>
               © 2026 QanoonBridge Pakistan. All Rights Reserved.
             </span>
-            <span style={{ fontSize: '12px', color: '#9ca3af' }}>
-              Built with integrity for the people of Pakistan
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
+              <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '500' }}>
+                All Systems Operational
+              </span>
+            </div>
           </div>
         </div>
       </footer>
