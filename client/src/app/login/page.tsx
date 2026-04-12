@@ -70,7 +70,7 @@ export default function LoginPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#f9fafb', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
-      <header style={{ background: '#ffffff', borderBottom: '1px solid #e5e7eb', padding: '0 24px', height: '56px', display: 'flex', alignItems: 'center' }}>
+      <header className="login-header" style={{ background: '#ffffff', borderBottom: '1px solid #e5e7eb', padding: '0 24px', height: '56px', display: 'flex', alignItems: 'center' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
           <div style={{ width: '28px', height: '28px', background: '#01411C', borderRadius: '5px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Scale size={14} color="white" />
@@ -80,10 +80,10 @@ export default function LoginPage() {
       </header>
 
       {/* Main */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px' }}>
-        <div style={{ width: '100%', maxWidth: '400px' }}>
+      <div className="login-shell" style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px' }}>
+        <div className="login-card-wrap" style={{ width: '100%', maxWidth: '400px' }}>
           {/* Card */}
-          <div style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '32px' }}>
+          <div className="login-card" style={{ background: '#ffffff', border: '1px solid #e5e7eb', borderRadius: '8px', padding: '32px' }}>
             <div style={{ marginBottom: '24px' }}>
               <h1 style={{ fontSize: '20px', fontWeight: '700', color: '#111827', margin: '0 0 6px' }}>
                 Sign in to your account
@@ -157,12 +157,12 @@ export default function LoginPage() {
               </div>
 
               {/* Remember / Forgot */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="login-options-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                   <input type="checkbox" style={{ accentColor: '#01411C' }} />
                   <span style={{ fontSize: '13px', color: '#374151' }}>Remember me</span>
                 </label>
-                <a href="#" style={{ fontSize: '13px', color: '#01411C', textDecoration: 'none', fontWeight: '500' }}>
+                <a href="#" className="login-forgot" style={{ fontSize: '13px', color: '#01411C', textDecoration: 'none', fontWeight: '500' }}>
                   Forgot password?
                 </a>
               </div>
@@ -171,6 +171,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isLoading}
+                className="login-submit-btn"
                 style={{
                   width: '100%', height: '40px', background: isLoading ? '#6b7280' : '#01411C',
                   color: '#ffffff', borderRadius: '6px', border: 'none', cursor: isLoading ? 'not-allowed' : 'pointer',
@@ -192,11 +193,12 @@ export default function LoginPage() {
             </div>
 
             {/* Demo Accounts Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+            <div className="demo-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
               {demoAccounts.map((account) => (
                 <button
                   key={account.role}
                   onClick={() => fillDemo(account)}
+                  className="demo-card"
                   style={{
                     padding: '8px 10px', background: selectedDemo === account.role ? '#f0faf4' : '#f9fafb',
                     border: selectedDemo === account.role ? '1px solid #dcf5e7' : '1px solid #e5e7eb',
@@ -223,6 +225,71 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
+
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .login-header {
+            padding: 0 16px !important;
+          }
+
+          .login-shell {
+            padding: 24px 16px !important;
+            align-items: flex-start !important;
+          }
+
+          .login-card-wrap {
+            max-width: 100% !important;
+          }
+
+          .login-card {
+            padding: 24px !important;
+            border-radius: 10px !important;
+          }
+
+          .login-options-row {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 12px !important;
+          }
+
+          .login-forgot {
+            font-size: 12px !important;
+          }
+
+          .login-submit-btn {
+            height: 44px !important;
+            font-size: 15px !important;
+            width: 100% !important;
+          }
+
+          .demo-grid {
+            grid-template-columns: 1fr !important;
+          }
+
+          .demo-card {
+            padding: 10px 12px !important;
+          }
+
+          .demo-card p:first-child {
+            font-size: 13px !important;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .login-shell {
+            padding: 16px 12px !important;
+          }
+
+          .login-card {
+            padding: 20px 16px !important;
+          }
+
+          .login-submit-btn {
+            height: 48px !important;
+            font-size: 14px !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
