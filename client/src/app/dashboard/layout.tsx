@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -90,7 +89,6 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
   const { user, logout } = useAuth();
-
   const urlRole = pathname.split('/')[2] || 'citizen';
   const roleKey = urlRole === 'super-admin' ? 'super_admin' : urlRole;
   const currentMenu = menuItems[roleKey as keyof typeof menuItems] || menuItems.citizen;
@@ -306,4 +304,6 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default dynamic(() => Promise.resolve(DashboardLayoutInner), { ssr: false });
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return <DashboardLayoutInner>{children}</DashboardLayoutInner>;
+}
