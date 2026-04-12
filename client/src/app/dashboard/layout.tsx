@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -19,7 +19,6 @@ import {
   Landmark,
   User,
   Bell,
-  ChevronDown,
   BarChart3,
   Database,
   ClipboardList,
@@ -86,11 +85,10 @@ const roleLabels: Record<string, string> = {
   super_admin: 'Super Administrator',
 };
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
   const { user, logout } = useAuth();
-
   const urlRole = pathname.split('/')[2] || 'citizen';
   const roleKey = urlRole === 'super-admin' ? 'super_admin' : urlRole;
   const currentMenu = menuItems[roleKey as keyof typeof menuItems] || menuItems.citizen;
@@ -304,4 +302,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       `}</style>
     </div>
   );
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return <DashboardLayoutInner>{children}</DashboardLayoutInner>;
 }
