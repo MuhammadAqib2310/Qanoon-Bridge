@@ -26,24 +26,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const initAuth = async () => {
-      const storedUser = localStorage.getItem('user');
-      const token = localStorage.getItem('accessToken');
+      try {
+        const storedUser = localStorage.getItem('user');
+        const token = localStorage.getItem('accessToken');
 
-      if (storedUser && token) {
-        try {
+        if (storedUser && token) {
           setUser(JSON.parse(storedUser));
-          // Optionally verify token with /auth/me
-          const response = await authService.getMe();
-          if (response.data?.user) {
-            setUser(response.data.user);
-            localStorage.setItem('user', JSON.stringify(response.data.user));
+          // Only attempt token verification if a backend URL is configured
+          const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+          if (apiUrl) {
+            try {
+              const response = await authService.getMe();
+              if (response.data?.user) {
+                setUser(response.data.user);
+                localStorage.setItem('user', JSON.stringify(response.data.user));
+              }
+            } catch {
+              // Token invalid or backend unreachable — keep local user data
+            }
           }
-        } catch (error) {
-          console.error('Failed to restore auth session:', error);
-          logout();
         }
+      } catch {
+        // localStorage not available (SSR) or parse error
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
     initAuth();
@@ -125,7 +132,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    // Return safe defaults during static export / SSR
+    return {
+      user: null,
+      isLoading: false,
+      login: async () => {},
+      register: async () => {},
+      logout: () => {},
+      isAuthenticated: false,
+      isRole: () => false,
+    } as AuthContextType;
   }
   return context;
 };
