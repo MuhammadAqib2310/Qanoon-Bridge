@@ -24,15 +24,6 @@ export const metadata: Metadata = {
     icon: "/QanoonBridge.jpeg",
     apple: "/QanoonBridge.jpeg",
   },
-  keywords: [
-    "legal tech",
-    "Pakistan",
-    "lawyers",
-    "case management",
-    "geofencing",
-    "QanoonBridge",
-    "access to justice",
-  ],
 };
 
 export default function RootLayout({
