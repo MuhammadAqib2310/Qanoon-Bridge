@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -19,7 +20,6 @@ import {
   Landmark,
   User,
   Bell,
-  ChevronDown,
   BarChart3,
   Database,
   ClipboardList,
@@ -86,31 +86,10 @@ const roleLabels: Record<string, string> = {
   super_admin: 'Super Administrator',
 };
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
   const { user, logout } = useAuth();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return (
-      <div style={{ minHeight: '100vh', background: '#f9fafb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{
-            width: '32px', height: '32px', border: '3px solid #e5e7eb',
-            borderTopColor: '#01411C', borderRadius: '50%',
-            animation: 'spin 0.7s linear infinite', margin: '0 auto 12px'
-          }} />
-          <p style={{ fontSize: '13px', color: '#6b7280' }}>Loading...</p>
-        </div>
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
-  }
 
   const urlRole = pathname.split('/')[2] || 'citizen';
   const roleKey = urlRole === 'super-admin' ? 'super_admin' : urlRole;
@@ -326,3 +305,5 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     </div>
   );
 }
+
+export default dynamic(() => Promise.resolve(DashboardLayoutInner), { ssr: false });
