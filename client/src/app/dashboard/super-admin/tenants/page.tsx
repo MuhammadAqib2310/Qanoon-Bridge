@@ -78,6 +78,15 @@ const cardItemVariants = {
 export default function SuperAdminTenants() {
   const [searchQuery, setSearchQuery] = useState('');
 
+  const getRegionCode = (region: string) => {
+    if (region.length <= 3) return region.toUpperCase();
+    const words = region.trim().split(/\s+/);
+    if (words.length > 1) {
+      return words.map((word) => word.charAt(0)).join('').slice(0, 3).toUpperCase();
+    }
+    return region.slice(0, 3).toUpperCase();
+  };
+
   const tenants: Tenant[] = [
     { id: 'TN-PB', name: 'Punjab Region', region: 'Punjab', province: 'Punjab', status: 'Active', users: 8500, lawyers: 280, cases: 4500, dbSchema: 'tenant_punjab', lastSync: '2 min ago' },
     { id: 'TN-SD', name: 'Sindh Region', region: 'Sindh', province: 'Sindh', status: 'Active', users: 5200, lawyers: 180, cases: 3200, dbSchema: 'tenant_sindh', lastSync: '5 min ago' },
@@ -105,7 +114,7 @@ export default function SuperAdminTenants() {
       initial="hidden"
       animate="visible"
     >
-      <motion.div className="page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3" variants={itemVariants}>
+      <motion.div className="page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4" variants={itemVariants}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <Database size={14} color="#01411C" />
@@ -116,12 +125,12 @@ export default function SuperAdminTenants() {
           <h1 className="page-title">Tenant Management</h1>
           <p className="page-subtitle">Manage regional database schemas, isolations, and tenant provisioning</p>
         </div>
-        <div className="w-full sm:w-auto" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <motion.button className="btn-secondary" onClick={() => toast.success('Running health check across all tenants...')} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
+          <motion.button className="btn-secondary w-full justify-center sm:w-auto" onClick={() => toast.success('Running health check across all tenants...')} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
             <Activity size={14} />
             Health Check
           </motion.button>
-          <motion.button className="btn-primary" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
+          <motion.button className="btn-primary w-full justify-center sm:w-auto" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
             <Plus size={14} />
             Provision Tenant
           </motion.button>
@@ -129,14 +138,14 @@ export default function SuperAdminTenants() {
       </motion.div>
 
       {/* Aggregate Stats */}
-      <motion.div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6" variants={itemVariants}>
+      <motion.div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 items-stretch" variants={itemVariants}>
         {[
           { label: 'Active Tenants', value: `${activeTenants}/${tenants.length}`, icon: Database },
           { label: 'Total Users', value: totalUsers.toLocaleString(), icon: Users },
           { label: 'Total Lawyers', value: totalLawyers.toLocaleString(), icon: Shield },
           { label: 'Total Cases', value: totalCases.toLocaleString(), icon: Globe },
         ].map((stat) => (
-          <motion.div key={stat.label} className="stat-card" whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+          <motion.div key={stat.label} className="stat-card text-center" whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>{stat.label}</span>
               <div style={{ width: '28px', height: '28px', background: '#f0faf4', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -151,7 +160,7 @@ export default function SuperAdminTenants() {
       {/* Tenant Table */}
       <motion.div className="crm-card" variants={itemVariants} whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
         <div className="flex flex-col sm:flex-row gap-3 p-4 sm:p-5 border-b border-gray-200">
-          <div style={{ position: 'relative', flex: 1 }}>
+          <div className="relative w-full sm:flex-1">
             <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
             <input
               type="text"
@@ -164,7 +173,7 @@ export default function SuperAdminTenants() {
         </div>
         {/* Mobile Card View */}
         <motion.div 
-          className="md:hidden space-y-3 p-4"
+          className="md:hidden space-y-4 p-4"
           variants={cardContainerVariants}
           initial="hidden"
           animate="visible"
@@ -172,23 +181,23 @@ export default function SuperAdminTenants() {
           {filteredTenants.map((tenant) => (
             <motion.div 
               key={tenant.id} 
-              className="bg-white border border-gray-200 rounded-lg p-4 space-y-3 cursor-pointer" 
+              className="bg-white border border-gray-200 rounded-xl p-4 space-y-4 cursor-pointer" 
               variants={cardItemVariants}
               whileHover={{ y: -4, boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)' }} 
               whileTap={{ scale: 0.98 }}
               transition={{ duration: 0.3 }}
             >
-              <motion.div className="flex items-center justify-between" whileHover={{ x: 2 }}>
-                <div className="flex items-center gap-3">
+              <motion.div className="flex items-center justify-between gap-3" whileHover={{ x: 2 }}>
+                <div className="flex min-w-0 items-center gap-3">
                   <motion.div 
-                    className="w-8 h-8 bg-pak-green rounded text-white text-xs font-bold flex items-center justify-center"
+                    className="w-9 h-9 bg-pak-green rounded text-white text-xs font-bold flex items-center justify-center"
                     whileHover={{ scale: 1.1 }}
                   >
-                    {tenant.region}
+                    {getRegionCode(tenant.region)}
                   </motion.div>
-                  <div>
-                    <p className="text-sm font-semibold text-gray-900">{tenant.name}</p>
-                    <p className="text-xs text-gray-400 font-mono">{tenant.id}</p>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-gray-900 leading-5 wrap-break-word">{tenant.name}</p>
+                    <p className="text-xs text-gray-500 font-mono break-all mt-0.5">{tenant.id}</p>
                   </div>
                 </div>
                 <motion.button
@@ -201,33 +210,36 @@ export default function SuperAdminTenants() {
                 </motion.button>
               </motion.div>
               <motion.div className="h-px bg-gray-100" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} />
+
+              <motion.div className="rounded-lg bg-gray-50 px-3 py-2.5" variants={cardItemVariants}>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 mb-1">Province</p>
+                <p className="text-sm font-medium text-gray-900 flex items-start gap-1.5 wrap-break-word"><MapPin size={12} className="mt-0.5 shrink-0" />{tenant.province}</p>
+              </motion.div>
+
               <motion.div className="grid grid-cols-2 gap-3" variants={cardContainerVariants} initial="hidden" animate="visible">
-                <motion.div variants={cardItemVariants}>
-                  <p className="text-xs text-gray-500 mb-1">Province</p>
-                  <p className="text-sm font-medium text-gray-900 flex items-center gap-1"><MapPin size={12} />{tenant.province}</p>
+                <motion.div className="rounded-lg border border-gray-100 bg-white px-3 py-2.5" variants={cardItemVariants}>
+                  <p className="text-[11px] text-gray-500 mb-1">Users</p>
+                  <p className="text-sm font-semibold text-gray-900 leading-5">{tenant.users.toLocaleString()}</p>
                 </motion.div>
-                <motion.div variants={cardItemVariants}>
-                  <p className="text-xs text-gray-500 mb-1">Users</p>
-                  <p className="text-sm font-semibold text-gray-900">{tenant.users.toLocaleString()}</p>
+                <motion.div className="rounded-lg border border-gray-100 bg-white px-3 py-2.5" variants={cardItemVariants}>
+                  <p className="text-[11px] text-gray-500 mb-1">Lawyers</p>
+                  <p className="text-sm font-semibold text-gray-900 leading-5">{tenant.lawyers}</p>
                 </motion.div>
-                <motion.div variants={cardItemVariants}>
-                  <p className="text-xs text-gray-500 mb-1">Lawyers</p>
-                  <p className="text-sm font-semibold text-gray-900">{tenant.lawyers}</p>
-                </motion.div>
-                <motion.div variants={cardItemVariants}>
-                  <p className="text-xs text-gray-500 mb-1">Cases</p>
-                  <p className="text-sm font-semibold text-gray-900">{tenant.cases.toLocaleString()}</p>
+                <motion.div className="rounded-lg border border-gray-100 bg-white px-3 py-2.5 col-span-2" variants={cardItemVariants}>
+                  <p className="text-[11px] text-gray-500 mb-1">Cases</p>
+                  <p className="text-sm font-semibold text-gray-900 leading-5">{tenant.cases.toLocaleString()}</p>
                 </motion.div>
               </motion.div>
-              <motion.div className="grid grid-cols-3 gap-2 text-center" variants={cardContainerVariants} initial="hidden" animate="visible">
+
+              <motion.div className="grid grid-cols-2 gap-3 items-center" variants={cardContainerVariants} initial="hidden" animate="visible">
                 <motion.div variants={cardItemVariants}>
-                  <p className="text-xs text-gray-500 mb-1">Status</p>
+                  <p className="text-[11px] text-gray-500 mb-1">Status</p>
                   <span className="badge" style={statusStyle[tenant.status]}>{tenant.status}</span>
                 </motion.div>
-                <motion.div className="col-span-2" variants={cardItemVariants}>
-                  <p className="text-xs text-gray-500 mb-1">Last Sync</p>
+                <motion.div className="text-right" variants={cardItemVariants}>
+                  <p className="text-[11px] text-gray-500 mb-1">Last Sync</p>
                   <motion.div 
-                    className="flex items-center justify-center gap-1 text-xs text-gray-600"
+                    className="flex items-center justify-end gap-1 text-xs text-gray-600"
                     animate={{ opacity: [0.6, 1] }}
                     transition={{ duration: 1, repeat: Infinity }}
                   >
@@ -271,10 +283,10 @@ export default function SuperAdminTenants() {
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontSize: '10px', fontWeight: '700', color: 'white'
                       }}>
-                        {tenant.region}
+                        {getRegionCode(tenant.region)}
                       </div>
                       <div>
-                        <p style={{ fontSize: '13px', fontWeight: '600', margin: 0 }}>{tenant.name}</p>
+                        <p style={{ fontSize: '13px', fontWeight: '600', margin: 0, overflowWrap: 'anywhere' }}>{tenant.name}</p>
                         <p style={{ fontSize: '11px', color: '#9ca3af', margin: 0, fontFamily: 'monospace' }}>{tenant.id}</p>
                       </div>
                     </div>

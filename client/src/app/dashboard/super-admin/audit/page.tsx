@@ -69,8 +69,8 @@ export default function SuperAdminAuditLogs() {
   }, [searchQuery, severityFilter]);
 
   return (
-    <div style={{ maxWidth: '1200px' }}>
-      <div className="page-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <div className="w-full max-w-300 mx-auto px-3 sm:px-4 lg:px-0">
+      <div className="page-header flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <Shield size={14} color="#01411C" />
@@ -81,12 +81,12 @@ export default function SuperAdminAuditLogs() {
           <h1 className="page-title">System Audit Logs</h1>
           <p className="page-subtitle">Tamper-proof record of all administrative actions, logins, and configuration changes</p>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button className="btn-secondary" onClick={() => toast.success('Audit log export starting...')}>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <button className="btn-secondary w-full justify-center sm:w-auto" onClick={() => toast.success('Audit log export starting...')}>
             <Download size={14} />
             Export Logs
           </button>
-          <button className="btn-primary">
+          <button className="btn-primary w-full justify-center sm:w-auto">
             <Shield size={14} />
             Run Integrity Check
           </button>
@@ -94,7 +94,7 @@ export default function SuperAdminAuditLogs() {
       </div>
 
       {/* Summary Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
+      <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-2 xl:grid-cols-4 sm:gap-4">
         {[
           { label: 'Total Events (24h)', value: '1,247', color: '#111827' },
           { label: 'Info Events', value: '1,180', color: '#1e40af' },
@@ -110,21 +110,21 @@ export default function SuperAdminAuditLogs() {
 
       {/* Audit Log Table */}
       <div className="crm-card">
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #e5e7eb', display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: 1 }}>
+        <div className="flex flex-col gap-3 border-b border-gray-200 p-4 sm:flex-row sm:items-center sm:p-5">
+          <div className="relative w-full sm:flex-1">
             <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
             <input 
               type="text" 
               placeholder="Search audit logs..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ width: '100%', padding: '8px 10px 8px 32px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px' }}
+              className="w-full rounded border border-gray-200 px-2 py-2 pl-8 text-sm"
             />
           </div>
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px', background: 'white' }}
+            className="w-full rounded border border-gray-200 bg-white px-3 py-2 text-sm sm:w-auto"
           >
             <option value="All">All Severity</option>
             <option value="Info">Info</option>
@@ -132,7 +132,57 @@ export default function SuperAdminAuditLogs() {
             <option value="Critical">Critical</option>
           </select>
         </div>
-        <div style={{ overflowX: 'auto' }}>
+
+        <div className="space-y-3 p-4 md:hidden">
+          {filteredLogs.map((log) => {
+            const ActionIcon = actionIcons[log.action] || FileText;
+            return (
+              <div key={log.id} className="rounded-xl border border-gray-200 bg-white p-3.5 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <span style={{ fontFamily: 'monospace', fontWeight: '600', color: '#01411C', fontSize: '12px' }}>{log.id}</span>
+                  <span className="badge shrink-0" style={severityStyle[log.severity]}>{log.severity}</span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2">
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', color: '#6b7280' }}>
+                    <Clock size={11} style={{ marginTop: '3px', flexShrink: 0 }} />
+                    <span style={{ fontSize: '12px', overflowWrap: 'anywhere' }}>{log.timestamp}</span>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                    <div style={{
+                      width: '24px', height: '24px', background: '#f0faf4', borderRadius: '4px',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
+                    }}>
+                      <User size={12} color="#01411C" />
+                    </div>
+                    <div className="min-w-0">
+                      <p style={{ fontSize: '12px', fontWeight: '600', margin: 0, overflowWrap: 'anywhere' }}>{log.actor}</p>
+                      <p style={{ fontSize: '10px', color: '#9ca3af', margin: 0, overflowWrap: 'anywhere' }}>{log.actorRole}</p>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                    <ActionIcon size={12} color="#6b7280" style={{ marginTop: '2px', flexShrink: 0 }} />
+                    <span style={{ fontSize: '11px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.03em', overflowWrap: 'anywhere' }}>
+                      {log.action.replace(/_/g, ' ')}
+                    </span>
+                  </div>
+
+                  <p style={{ fontSize: '12px', color: '#374151', lineHeight: '1.45', margin: 0, overflowWrap: 'anywhere' }}>
+                    {log.description}
+                  </p>
+
+                  <p style={{ fontSize: '11px', color: '#9ca3af', fontFamily: 'monospace', margin: 0, overflowWrap: 'anywhere' }}>
+                    {log.ipAddress}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block" style={{ overflowX: 'auto' }}>
           <table className="crm-table">
             <thead>
               <tr>
@@ -176,10 +226,10 @@ export default function SuperAdminAuditLogs() {
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <ActionIcon size={12} color="#6b7280" />
-                        <span style={{ fontSize: '11px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{log.action.replace('_', ' ')}</span>
+                        <span style={{ fontSize: '11px', fontWeight: '600', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{log.action.replace(/_/g, ' ')}</span>
                       </div>
                     </td>
-                    <td style={{ fontSize: '12px', color: '#374151', maxWidth: '260px' }}>{log.description}</td>
+                    <td style={{ fontSize: '12px', color: '#374151', maxWidth: '260px', lineHeight: '1.45' }}>{log.description}</td>
                     <td>
                       <span className="badge" style={severityStyle[log.severity]}>{log.severity}</span>
                     </td>
@@ -190,7 +240,7 @@ export default function SuperAdminAuditLogs() {
             </tbody>
           </table>
         </div>
-        <div style={{ padding: '12px 20px', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="flex flex-col gap-2 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span style={{ fontSize: '12px', color: '#6b7280' }}>Showing {filteredLogs.length} of {logs.length} events</span>
           <span style={{ fontSize: '11px', color: '#9ca3af' }}>Logs are immutable and blockchain-verifiable</span>
         </div>

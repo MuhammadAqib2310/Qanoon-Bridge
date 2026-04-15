@@ -16,14 +16,14 @@ export default function GlobalConfig() {
   };
 
   return (
-    <div style={{ maxWidth: '900px' }}>
-      <div className="page-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <div className="w-full max-w-225 mx-auto px-3 sm:px-4 lg:px-0">
+      <div className="page-header flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="page-title">Global Master Configuration</h1>
           <p className="page-subtitle">Platform-wide infrastructure policies, security headers, and core API parameters</p>
         </div>
         <button 
-          className="btn-primary" 
+          className="btn-primary w-full justify-center sm:w-auto" 
           onClick={handleSave}
           disabled={isSaving}
         >
@@ -32,7 +32,7 @@ export default function GlobalConfig() {
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '24px' }}>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
            <div className="crm-card" style={{ padding: '24px' }}>
              <h3 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -45,8 +45,8 @@ export default function GlobalConfig() {
                  { label: 'Blockchain Audit Trail', sub: 'Enable immutable case filing logs' },
                  { label: 'Multi-Tenant Isolation', sub: 'Strict database logical separation' },
                ].map((item, idx) => (
-                 <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div>
+                  <div key={idx} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
                       <p style={{ fontSize: '13px', fontWeight: '600', margin: 0 }}>{item.label}</p>
                       <p style={{ fontSize: '11px', color: '#6b7280', margin: 0 }}>{item.sub}</p>
                     </div>
@@ -63,7 +63,7 @@ export default function GlobalConfig() {
                <Server size={18} color="#01411C" />
                Infrastructure Routing
              </h3>
-             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label style={{ fontSize: '11px', fontWeight: '700', color: '#6b7280', display: 'block', marginBottom: '6px' }}>API Version Lock</label>
                   <select style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px' }}>
