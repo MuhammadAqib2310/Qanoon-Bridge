@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { 
   Shield, 
   Search, 
@@ -44,6 +45,45 @@ const severityStyle: Record<string, { background: string; color: string }> = {
   Critical: { background: '#fee2e2', color: '#991b1b' },
 };
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: 'easeOut' as const },
+  },
+};
+
+const cardContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.06,
+    },
+  },
+};
+
+const cardItemVariants = {
+  hidden: { opacity: 0, y: 16, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.28, ease: 'easeOut' as const },
+  },
+};
+
 export default function SuperAdminAuditLogs() {
   const [searchQuery, setSearchQuery] = useState('');
   const [severityFilter, setSeverityFilter] = useState('All');
@@ -69,8 +109,13 @@ export default function SuperAdminAuditLogs() {
   }, [searchQuery, severityFilter]);
 
   return (
-    <div style={{ maxWidth: '1200px' }}>
-      <div className="page-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <motion.div
+      className="w-full max-w-300 mx-auto px-3 sm:px-4 lg:px-0 font-display"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.div className="page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4" variants={itemVariants}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
             <Shield size={14} color="#01411C" />
@@ -81,50 +126,50 @@ export default function SuperAdminAuditLogs() {
           <h1 className="page-title">System Audit Logs</h1>
           <p className="page-subtitle">Tamper-proof record of all administrative actions, logins, and configuration changes</p>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button className="btn-secondary" onClick={() => toast.success('Audit log export starting...')}>
+        <div className="flex w-full flex-col sm:w-auto sm:flex-row sm:flex-wrap gap-2 sm:justify-start">
+          <motion.button className="btn-secondary w-full sm:w-auto justify-center" onClick={() => toast.success('Audit log export starting...')} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
             <Download size={14} />
             Export Logs
-          </button>
-          <button className="btn-primary">
+          </motion.button>
+          <motion.button className="btn-primary w-full sm:w-auto justify-center" whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
             <Shield size={14} />
             Run Integrity Check
-          </button>
+          </motion.button>
         </div>
-      </div>
+      </motion.div>
 
       {/* Summary Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }}>
+      <motion.div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6 items-stretch" variants={itemVariants}>
         {[
           { label: 'Total Events (24h)', value: '1,247', color: '#111827' },
           { label: 'Info Events', value: '1,180', color: '#1e40af' },
           { label: 'Warnings', value: '52', color: '#854d0e' },
           { label: 'Critical Alerts', value: '15', color: '#991b1b' },
         ].map((stat) => (
-          <div key={stat.label} className="stat-card">
+          <div key={stat.label} className="stat-card text-center">
             <p style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', margin: '0 0 8px' }}>{stat.label}</p>
             <p style={{ fontSize: '24px', fontWeight: '700', color: stat.color, margin: 0 }}>{stat.value}</p>
           </div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Audit Log Table */}
-      <div className="crm-card">
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #e5e7eb', display: 'flex', gap: '12px', alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: 1 }}>
+      <motion.div className="crm-card" variants={itemVariants} whileHover={{ y: -2 }} transition={{ duration: 0.2 }}>
+        <div className="flex flex-col sm:flex-row gap-3 p-4 sm:p-5 border-b border-gray-200">
+          <div className="relative w-full sm:flex-1">
             <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
             <input 
               type="text" 
               placeholder="Search audit logs..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ width: '100%', padding: '8px 10px 8px 32px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px' }}
+              className="w-full rounded border border-gray-200 px-2 py-2 pl-8 text-sm"
             />
           </div>
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px', background: 'white' }}
+            className="w-full sm:w-auto rounded border border-gray-200 bg-white px-3 py-2 text-sm"
           >
             <option value="All">All Severity</option>
             <option value="Info">Info</option>
@@ -132,7 +177,63 @@ export default function SuperAdminAuditLogs() {
             <option value="Critical">Critical</option>
           </select>
         </div>
-        <div style={{ overflowX: 'auto' }}>
+        {/* Mobile Card View */}
+        <motion.div className="md:hidden space-y-3 p-3 sm:p-4" variants={cardContainerVariants} initial="hidden" animate="visible">
+          {filteredLogs.map((log) => {
+            const ActionIcon = actionIcons[log.action] || FileText;
+            return (
+              <motion.div
+                key={log.id}
+                className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm"
+                variants={cardItemVariants}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.99 }}
+              >
+                <div className="grid grid-cols-[1fr_auto] items-start gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold tracking-wide text-pak-green">{log.id}</p>
+                    <div className="mt-1 flex items-center gap-2 text-xs text-gray-500">
+                      <Clock size={11} />
+                      <span className="truncate">{log.timestamp}</span>
+                    </div>
+                  </div>
+                  <span className="badge shrink-0" style={severityStyle[log.severity]}>{log.severity}</span>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-3 py-2">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-pak-green-50 text-pak-green">
+                      <User size={14} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 truncate">{log.actor}</p>
+                      <p className="text-xs text-gray-500 capitalize truncate">{log.actorRole.replace('_', ' ')}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 items-stretch">
+                  <div className="rounded-lg border border-gray-100 bg-white px-3 py-2 text-center sm:text-left">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Action</p>
+                    <div className="mt-1 flex items-center justify-center sm:justify-start gap-2">
+                      <ActionIcon size={12} color="#6b7280" />
+                      <span className="text-xs font-semibold uppercase tracking-wide text-gray-700">{log.action.replace('_', ' ')}</span>
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-gray-100 bg-white px-3 py-2 text-center sm:text-left">
+                    <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">IP</p>
+                    <span className="mt-1 block font-mono text-xs text-gray-600 break-all">{log.ipAddress}</span>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-sm leading-6 text-gray-700 text-justify wrap-break-word">{log.description}</p>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block" style={{ overflowX: 'auto' }}>
           <table className="crm-table">
             <thead>
               <tr>
@@ -190,11 +291,11 @@ export default function SuperAdminAuditLogs() {
             </tbody>
           </table>
         </div>
-        <div style={{ padding: '12px 20px', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="flex flex-col gap-2 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span style={{ fontSize: '12px', color: '#6b7280' }}>Showing {filteredLogs.length} of {logs.length} events</span>
           <span style={{ fontSize: '11px', color: '#9ca3af' }}>Logs are immutable and blockchain-verifiable</span>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
