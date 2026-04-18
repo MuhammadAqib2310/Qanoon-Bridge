@@ -6,10 +6,14 @@
     "scripts": {
         "dev": "nodemon src/app.js",
         "start": "node src/app.js",
+        "setup-db": "node setup-db.js",
+        "test-connection": "node test-connection.js",
+        "full-setup": "node full-setup.js",
         "migrate": "knex migrate:latest",
         "migrate:rollback": "knex migrate:rollback",
         "seed": "knex seed:run",
-        "migrate:make": "knex migrate:make"
+        "migrate:make": "knex migrate:make",
+        "setup": "npm run setup-db && npm run migrate && npm run seed"
     },
     "keywords": [],
     "license": "MIT",

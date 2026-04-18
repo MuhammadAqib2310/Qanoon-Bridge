@@ -8,60 +8,61 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Mail, Lock, Eye, EyeOff, Scale, ArrowRight } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { authService } from '@/services/api';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(1, 'Password is required'),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
-
-const demoAccounts = [
-  { label: 'Citizen', email: 'citizen@qanoonbridge.com', password: 'citizen123', role: 'citizen' },
-  { label: 'Lawyer', email: 'lawyer@qanoonbridge.com', password: 'lawyer123', role: 'lawyer' },
-  { label: 'Admin', email: 'admin@qanoonbridge.com', password: 'admin123', role: 'admin' },
-  { label: 'Super Admin', email: 'superadmin@qanoonbridge.com', password: 'super123', role: 'super_admin' },
-];
 
 export default function LoginPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedDemo, setSelectedDemo] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   });
 
-  const fillDemo = (account: typeof demoAccounts[0]) => {
-    setValue('email', account.email);
-    setValue('password', account.password);
-    setSelectedDemo(account.role);
-  };
-
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      if (data.email === 'admin@qanoonbridge.com') {
-        router.push('/dashboard/admin');
-      } else if (data.email === 'lawyer@qanoonbridge.com') {
-        router.push('/dashboard/lawyer');
-      } else if (data.email === 'superadmin@qanoonbridge.com') {
-        router.push('/dashboard/super-admin');
-      } else {
-        router.push('/dashboard/citizen');
-      }
+      const response = await authService.login(data);
+      
+      // Store tokens
+      localStorage.setItem('accessToken', response.data.accessToken);
+      localStorage.setItem('refreshToken', response.data.refreshToken);
+      localStorage.setItem('user', JSON.stringify(response.data.user));
 
       toast.success('Signed in successfully');
-    } catch {
-      toast.error('Invalid credentials. Please try again.');
+
+      // Redirect based on role
+      const userRole = response.data.user.role;
+      switch (userRole) {
+        case 'super_admin':
+          router.push('/dashboard/super-admin');
+          break;
+        case 'admin':
+          router.push('/dashboard/admin');
+          break;
+        case 'lawyer':
+          router.push('/dashboard/lawyer');
+          break;
+        case 'citizen':
+        default:
+          router.push('/dashboard/citizen');
+          break;
+      }
+    } catch (error: any) {
+      console.error('Login error:', error);
+      const errorMessage = error.response?.data?.error || 'Invalid credentials. Please try again.';
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -184,43 +185,13 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
-
-            {/* Divider */}
-            <div style={{ margin: '20px 0', display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ flex: 1, height: '1px', background: '#e5e7eb' }} />
-              <span style={{ fontSize: '11px', color: '#9ca3af', fontWeight: '500' }}>DEMO ACCOUNTS</span>
-              <div style={{ flex: 1, height: '1px', background: '#e5e7eb' }} />
-            </div>
-
-            {/* Demo Accounts Grid */}
-            <div className="demo-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              {demoAccounts.map((account) => (
-                <button
-                  key={account.role}
-                  onClick={() => fillDemo(account)}
-                  className="demo-card"
-                  style={{
-                    padding: '8px 10px', background: selectedDemo === account.role ? '#f0faf4' : '#f9fafb',
-                    border: selectedDemo === account.role ? '1px solid #dcf5e7' : '1px solid #e5e7eb',
-                    borderRadius: '6px', cursor: 'pointer', textAlign: 'left'
-                  }}
-                >
-                  <p style={{ fontSize: '12px', fontWeight: '600', color: '#111827', margin: '0 0 1px' }}>
-                    {account.label}
-                  </p>
-                  <p style={{ fontSize: '10px', color: '#9ca3af', margin: 0 }}>
-                    {account.email}
-                  </p>
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Register Link */}
           <p style={{ textAlign: 'center', marginTop: '16px', fontSize: '13px', color: '#6b7280' }}>
             Don't have an account?{' '}
             <Link href="/register" style={{ color: '#01411C', fontWeight: '600', textDecoration: 'none' }}>
-              Request access
+              Create account
             </Link>
           </p>
         </div>
@@ -260,18 +231,6 @@ export default function LoginPage() {
             height: 44px !important;
             font-size: 15px !important;
             width: 100% !important;
-          }
-
-          .demo-grid {
-            grid-template-columns: 1fr !important;
-          }
-
-          .demo-card {
-            padding: 10px 12px !important;
-          }
-
-          .demo-card p:first-child {
-            font-size: 13px !important;
           }
         }
 

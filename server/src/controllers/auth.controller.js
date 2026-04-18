@@ -13,7 +13,8 @@ class AuthController {
     async login(req, res, next) {
         try {
             const { email, password } = req.body;
-            const result = await authService.login(email, password);
+            const ipAddress = req.ip || req.connection.remoteAddress || 'unknown';
+            const result = await authService.login(email, password, ipAddress);
             res.json(result);
         } catch (error) {
             next(error);

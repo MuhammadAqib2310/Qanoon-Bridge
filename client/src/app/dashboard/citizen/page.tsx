@@ -1,6 +1,8 @@
 'use client';
 
 import { useAuth } from '@/context/AuthContext';
+import { useEffect, useState } from 'react';
+import { caseService } from '@/services/api';
 import {
   FileText,
   Clock,
@@ -9,29 +11,94 @@ import {
   UserCheck,
   FileCheck,
   Plus,
+  Loader2,
 } from 'lucide-react';
 
 const statusStyle: Record<string, { background: string; color: string }> = {
-  'Resolved': { background: '#dcf5e7', color: '#01411C' },
-  'Lawyer Assigned': { background: '#dbeafe', color: '#1e40af' },
-  'Under Review': { background: '#fef9c3', color: '#854d0e' },
+  'resolved': { background: '#dcf5e7', color: '#01411C' },
+  'assigned': { background: '#dbeafe', color: '#1e40af' },
+  'pending': { background: '#fef9c3', color: '#854d0e' },
+  'under_review': { background: '#fef9c3', color: '#854d0e' },
 };
+
+interface Case {
+  id: string;
+  title: string;
+  status: string;
+  created_at: string;
+  location?: string;
+}
 
 export default function CitizenDashboard() {
   const { user } = useAuth();
+  const [cases, setCases] = useState<Case[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const recentCases = [
-    { id: 'QB-10293', title: 'Property Dispute - Gulberg III', status: 'Under Review', date: '2026-03-25', location: 'Lahore' },
-    { id: 'QB-10256', title: 'Consumer Rights Violation', status: 'Lawyer Assigned', date: '2026-03-24', location: 'Lahore' },
-    { id: 'QB-10112', title: 'Tenant/Landlord Conflict', status: 'Resolved', date: '2026-03-20', location: 'Lahore' },
-  ];
+  useEffect(() => {
+    const fetchCases = async () => {
+      try {
+        setIsLoading(true);
+        const response = await caseService.getMy();
+        setCases(response.data.cases || []);
+      } catch (err: any) {
+        console.error('Failed to fetch cases:', err);
+        setError('Failed to load cases');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (user) {
+      fetchCases();
+    }
+  }, [user]);
 
   const stats = [
-    { label: 'Total Submissions', value: '3', icon: FileText },
-    { label: 'Under Review', value: '1', icon: Clock },
-    { label: 'Counsel Assigned', value: '1', icon: UserCheck },
-    { label: 'Resolved', value: '1', icon: FileCheck },
+    { 
+      label: 'Total Submissions', 
+      value: cases.length.toString(), 
+      icon: FileText 
+    },
+    { 
+      label: 'Under Review', 
+      value: cases.filter(c => c.status === 'pending' || c.status === 'under_review').length.toString(), 
+      icon: Clock 
+    },
+    { 
+      label: 'Counsel Assigned', 
+      value: cases.filter(c => c.status === 'assigned').length.toString(), 
+      icon: UserCheck 
+    },
+    { 
+      label: 'Resolved', 
+      value: cases.filter(c => c.status === 'resolved').length.toString(), 
+      icon: FileCheck 
+    },
   ];
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+  };
+
+  const formatStatus = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'Under Review';
+      case 'under_review':
+        return 'Under Review';
+      case 'assigned':
+        return 'Lawyer Assigned';
+      case 'resolved':
+        return 'Resolved';
+      default:
+        return status.charAt(0).toUpperCase() + status.slice(1);
+    }
+  };
 
   return (
     <div style={{ maxWidth: '1200px' }}>
@@ -75,59 +142,84 @@ export default function CitizenDashboard() {
           }}>
             <div>
               <h2 style={{ fontSize: '14px', fontWeight: '600', color: '#111827', margin: '0 0 2px' }}>
-                Active Submissions
+                Your Cases
               </h2>
               <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>
-                {recentCases.length} cases on record
+                {cases.length} cases on record
               </p>
             </div>
             <button className="btn-secondary" style={{ fontSize: '12px' }}>View All</button>
           </div>
+          
           <div style={{ overflowX: 'auto' }}>
-            <table className="crm-table">
-              <thead>
-                <tr>
-                  <th>Case ID</th>
-                  <th>Title</th>
-                  <th>Location</th>
-                  <th>Filed</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentCases.map((record) => (
-                  <tr key={record.id}>
-                    <td>
-                      <span style={{ fontFamily: 'monospace', fontSize: '12px', fontWeight: '600', color: '#01411C' }}>
-                        {record.id}
-                      </span>
-                    </td>
-                    <td style={{ fontWeight: '500', color: '#111827' }}>{record.title}</td>
-                    <td>
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#6b7280' }}>
-                        <MapPin size={11} />
-                        {record.location}
-                      </span>
-                    </td>
-                    <td style={{ color: '#9ca3af' }}>{record.date}</td>
-                    <td>
-                      <span className="badge" style={statusStyle[record.status] || {}}>
-                        {record.status}
-                      </span>
-                    </td>
-                    <td>
-                      <button style={{
-                        background: 'none', border: 'none', cursor: 'pointer',
-                        color: '#9ca3af', padding: '4px'
-                      }}>
-                        <ChevronRight size={14} />
-                      </button>
-                    </td>
+            {isLoading ? (
+              <div style={{ 
+                display: 'flex', alignItems: 'center', justifyContent: 'center', 
+                padding: '40px', gap: '8px', color: '#6b7280' 
+              }}>
+                <Loader2 size={16} className="animate-spin" />
+                Loading cases...
+              </div>
+            ) : error ? (
+              <div style={{ 
+                padding: '40px', textAlign: 'center', color: '#dc2626' 
+              }}>
+                {error}
+              </div>
+            ) : cases.length === 0 ? (
+              <div style={{ 
+                padding: '40px', textAlign: 'center', color: '#6b7280' 
+              }}>
+                <FileText size={24} style={{ margin: '0 auto 8px', opacity: 0.5 }} />
+                <p style={{ margin: 0, fontSize: '14px' }}>No cases filed yet</p>
+                <p style={{ margin: '4px 0 0', fontSize: '12px' }}>Click "New Case Filing" to get started</p>
+              </div>
+            ) : (
+              <table className="crm-table">
+                <thead>
+                  <tr>
+                    <th>Case ID</th>
+                    <th>Title</th>
+                    <th>Location</th>
+                    <th>Filed</th>
+                    <th>Status</th>
+                    <th></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {cases.map((caseItem) => (
+                    <tr key={caseItem.id}>
+                      <td>
+                        <span style={{ fontFamily: 'monospace', fontSize: '12px', fontWeight: '600', color: '#01411C' }}>
+                          {caseItem.id}
+                        </span>
+                      </td>
+                      <td style={{ fontWeight: '500', color: '#111827' }}>{caseItem.title}</td>
+                      <td>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#6b7280' }}>
+                          <MapPin size={11} />
+                          {caseItem.location || 'Not specified'}
+                        </span>
+                      </td>
+                      <td style={{ color: '#9ca3af' }}>{formatDate(caseItem.created_at)}</td>
+                      <td>
+                        <span className="badge" style={statusStyle[caseItem.status] || { background: '#f3f4f6', color: '#6b7280' }}>
+                          {formatStatus(caseItem.status)}
+                        </span>
+                      </td>
+                      <td>
+                        <button style={{
+                          background: 'none', border: 'none', cursor: 'pointer',
+                          color: '#9ca3af', padding: '4px'
+                        }}>
+                          <ChevronRight size={14} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
 
@@ -144,14 +236,14 @@ export default function CitizenDashboard() {
                 border: '1px solid #dcf5e7', marginBottom: '14px'
               }}>
                 <p style={{ fontSize: '12px', color: '#01411C', margin: 0, fontWeight: '500' }}>
-                  12 verified lawyers available in Gulberg, Lahore
+                  Verified lawyers available in your area
                 </p>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
                 {[
-                  { label: 'Avg. Wait Time', value: '1.4 Days' },
-                  { label: 'Area Coverage', value: 'High Density' },
-                  { label: 'Nearby Court', value: 'Lahore HC' },
+                  { label: 'Your Location', value: user?.city || 'Not set' },
+                  { label: 'Area Coverage', value: 'Available' },
+                  { label: 'Legal Support', value: '24/7' },
                 ].map((item, i) => (
                   <div key={i} style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',

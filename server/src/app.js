@@ -23,13 +23,25 @@ const app = express();
 app.use(helmet());
 app.use(cors({ origin: env.clientUrl, credentials: true }));
 
-// Rate limiting
+// Rate limiting - more restrictive for auth endpoints
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // limit each IP to 100 requests per windowMs
+    max: 1000, // Increased for testing
     message: 'Too many requests from this IP, please try again later.',
 });
+
+// Stricter rate limiting for auth endpoints
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 50, // Increased for testing
+    message: 'Too many login attempts, please try again later.',
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
 app.use('/api/', limiter);
+app.use('/api/v1/auth/login', authLimiter);
+app.use('/api/v1/auth/register', authLimiter);
 
 // Body parsing middleware
 app.use(express.json());
@@ -37,6 +49,24 @@ app.use(express.urlencoded({ extended: true }));
 
 // Logging middleware
 app.use(morgan('combined', { stream: { write: (message) => logger.info(message.trim()) } }));
+
+// Root route
+app.get('/', (req, res) => {
+    res.json({ 
+        message: 'QanoonBridge API Server', 
+        version: '1.0.0',
+        status: 'running',
+        endpoints: {
+            health: '/health',
+            api: '/api/v1',
+            auth: '/api/v1/auth',
+            cases: '/api/v1/cases',
+            users: '/api/v1/users',
+            lawyers: '/api/v1/lawyers'
+        },
+        timestamp: new Date().toISOString() 
+    });
+});
 
 // Health check route
 app.get('/health', (req, res) => {

@@ -9,6 +9,7 @@ module.exports = {
             database: process.env.DB_NAME || 'qanoonbridge',
             user: process.env.DB_USER || 'postgres',
             password: process.env.DB_PASSWORD || '',
+            ssl: false, // Disable SSL for local development
         },
         migrations: {
             directory: './migrations',
@@ -31,6 +32,7 @@ module.exports = {
             database: process.env.DB_NAME,
             user: process.env.DB_USER,
             password: process.env.DB_PASSWORD,
+            ssl: false,
         },
         migrations: {
             directory: './migrations',

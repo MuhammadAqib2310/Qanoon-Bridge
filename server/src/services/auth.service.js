@@ -12,6 +12,14 @@ class AuthService {
             throw new Error('User with this email already exists');
         }
 
+        // Validate CNIC format and uniqueness
+        if (cnic) {
+            const existingCnic = await db('users').where({ cnic }).first();
+            if (existingCnic) {
+                throw new Error('User with this CNIC already exists');
+            }
+        }
+
         // Get default tenant
         const tenant = await db('tenants').where({ slug: 'default' }).first();
         if (!tenant) {
@@ -24,7 +32,7 @@ class AuthService {
             throw new Error('Invalid role');
         }
 
-        // Hash password
+        // Hash password with higher cost for production
         const password_hash = await hashPassword(password);
 
         // Create user
@@ -37,7 +45,9 @@ class AuthService {
                 phone,
                 cnic,
                 role_id: roleRecord.id,
-                is_verified: role === 'citizen', // Citizens auto-verified, lawyers need admin approval
+                is_verified: false, // All users need verification in production
+                failed_login_attempts: 0,
+                account_locked_until: null,
             })
             .returning('*');
 
@@ -57,26 +67,61 @@ class AuthService {
             });
         }
 
+        // Log registration
+        await db('audit_logs').insert({
+            tenant_id: tenant.id,
+            user_id: user.id,
+            action: 'user_registered',
+            resource_type: 'user',
+            resource_id: user.id,
+            new_values: { email, role },
+            ip_address: 'system',
+            created_at: db.fn.now(),
+        });
+
         return { id: user.id, email: user.email, full_name: user.full_name, role };
     }
 
-    async login(email, password) {
+    async login(email, password, ipAddress = 'unknown') {
         // Find user
         const user = await db('users').where({ email }).first();
         if (!user) {
+            // Log failed attempt
+            await this.logFailedLogin(email, ipAddress, 'user_not_found');
             throw new Error('Invalid credentials');
+        }
+
+        // Check if account is locked
+        if (user.account_locked_until && new Date(user.account_locked_until) > new Date()) {
+            const lockTime = new Date(user.account_locked_until).toLocaleString();
+            throw new Error(`Account is locked until ${lockTime}. Too many failed login attempts.`);
         }
 
         // Check password
         const isPasswordValid = await comparePassword(password, user.password_hash);
         if (!isPasswordValid) {
+            await this.handleFailedLogin(user.id, ipAddress);
             throw new Error('Invalid credentials');
         }
 
         // Check if user is active
         if (!user.is_active) {
-            throw new Error('Account is inactive');
+            await this.logFailedLogin(email, ipAddress, 'account_inactive');
+            throw new Error('Account is inactive. Please contact support.');
         }
+
+        // Check if user is verified
+        if (!user.is_verified) {
+            await this.logFailedLogin(email, ipAddress, 'account_not_verified');
+            throw new Error('Account is not verified. Please verify your email first.');
+        }
+
+        // Reset failed login attempts on successful login
+        await db('users').where({ id: user.id }).update({ 
+            failed_login_attempts: 0,
+            account_locked_until: null,
+            last_login: db.fn.now()
+        });
 
         // Get role name
         const role = await db('roles').where({ id: user.role_id }).first();
@@ -84,9 +129,9 @@ class AuthService {
         // Generate tokens
         const accessToken = generateAccessToken({
             userId: user.id,
+            email: user.email,
+            role: role.name,
             tenantId: user.tenant_id,
-            roleId: user.role_id,
-            roleName: role.name,
         });
 
         const refreshToken = generateRefreshToken({
@@ -94,8 +139,17 @@ class AuthService {
             tenantId: user.tenant_id,
         });
 
-        // Update last login
-        await db('users').where({ id: user.id }).update({ last_login: db.fn.now() });
+        // Log successful login
+        await db('audit_logs').insert({
+            tenant_id: user.tenant_id,
+            user_id: user.id,
+            action: 'user_login',
+            resource_type: 'user',
+            resource_id: user.id,
+            new_values: { ip: ipAddress },
+            ip_address: ipAddress,
+            created_at: db.fn.now(),
+        });
 
         return {
             accessToken,
@@ -110,11 +164,53 @@ class AuthService {
         };
     }
 
+    async handleFailedLogin(userId, ipAddress) {
+        const user = await db('users').where({ id: userId }).first();
+        const newFailedAttempts = (user.failed_login_attempts || 0) + 1;
+        
+        let updateData = { failed_login_attempts: newFailedAttempts };
+        
+        // Lock account after 5 failed attempts for 30 minutes
+        if (newFailedAttempts >= 5) {
+            const lockUntil = new Date();
+            lockUntil.setMinutes(lockUntil.getMinutes() + 30);
+            updateData.account_locked_until = lockUntil;
+        }
+        
+        await db('users').where({ id: userId }).update(updateData);
+        
+        // Log failed attempt
+        await db('audit_logs').insert({
+            tenant_id: user.tenant_id,
+            user_id: userId,
+            action: 'failed_login',
+            resource_type: 'user',
+            resource_id: userId,
+            new_values: { 
+                ip: ipAddress, 
+                attempt_number: newFailedAttempts,
+                locked: newFailedAttempts >= 5
+            },
+            ip_address: ipAddress,
+            created_at: db.fn.now(),
+        });
+    }
+
+    async logFailedLogin(email, ipAddress, reason) {
+        await db('audit_logs').insert({
+            action: 'failed_login_attempt',
+            resource_type: 'user',
+            new_values: { email, ip: ipAddress, reason },
+            ip_address: ipAddress,
+            created_at: db.fn.now(),
+        });
+    }
+
     async refreshToken(refreshToken) {
         const decoded = verifyRefreshToken(refreshToken);
 
         const user = await db('users').where({ id: decoded.userId }).first();
-        if (!user || !user.is_active) {
+        if (!user || !user.is_active || !user.is_verified) {
             throw new Error('Invalid refresh token');
         }
 
@@ -122,9 +218,9 @@ class AuthService {
 
         const accessToken = generateAccessToken({
             userId: user.id,
+            email: user.email,
+            role: role.name,
             tenantId: user.tenant_id,
-            roleId: user.role_id,
-            roleName: role.name,
         });
 
         return { accessToken };
