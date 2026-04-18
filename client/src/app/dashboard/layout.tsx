@@ -200,7 +200,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
           />
           <aside style={{
             position: 'fixed', top: 0, left: 0, bottom: 0, width: '220px',
-            background: '#ffffff', zIndex: 60, borderRight: '1px solid #e5e7eb'
+            background: '#ffffff', zIndex: 60, borderRight: '1px solid #e5e7eb', overflowY: 'auto'
           }}>
             <button
               onClick={() => setIsSidebarOpen(false)}
@@ -211,7 +211,9 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
             >
               <X size={18} />
             </button>
-            <SidebarContent />
+            <div style={{ paddingTop: '44px', height: '100%' }}>
+              <SidebarContent />
+            </div>
           </aside>
         </>
       )}
@@ -222,28 +224,30 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         <header style={{
           position: 'sticky', top: 0, zIndex: 30,
           background: '#ffffff', borderBottom: '1px solid #e5e7eb',
-          padding: '0 24px', height: '56px',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between'
+          padding: '12px 16px', minHeight: '56px',
+          display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: '10px'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
             <button
               className="mobile-menu-btn"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#374151', display: 'none' }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#374151', display: 'none', flexShrink: 0 }}
               onClick={() => setIsSidebarOpen(true)}
             >
               <Menu size={20} />
             </button>
             {/* Breadcrumb */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, flexWrap: 'wrap' }}>
               <span style={{ fontSize: '13px', color: '#6b7280' }}>QanoonBridge</span>
               <span style={{ color: '#d1d5db' }}>/</span>
               <span style={{ fontSize: '13px', fontWeight: '500', color: '#111827', textTransform: 'capitalize' }}>
                 {urlRole.replace('-', ' ')}
               </span>
             </div>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', alignSelf: 'flex-end' }}>
             <button style={{
               position: 'relative', background: 'none', border: 'none',
               cursor: 'pointer', color: '#6b7280', padding: '6px'
@@ -280,7 +284,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main style={{ flex: 1, padding: '24px', maxWidth: '1400px', width: '100%', margin: '0' }}>
+        <main style={{ flex: 1, padding: '16px', maxWidth: '1400px', width: '100%', margin: '0' }}>
           {children}
         </main>
       </div>
@@ -293,10 +297,24 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
           .main-content {
             margin-left: 220px;
           }
+          header {
+            padding: 0 24px !important;
+            height: 56px !important;
+            min-height: 56px !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+          }
+          main {
+            padding: 24px !important;
+          }
         }
         @media (max-width: 1023px) {
           .mobile-menu-btn {
             display: block !important;
+          }
+          .main-content {
+            margin-left: 0 !important;
           }
         }
       `}</style>
