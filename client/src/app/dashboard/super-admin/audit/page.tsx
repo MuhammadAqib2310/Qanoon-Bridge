@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { 
   Shield, 
   Search, 
@@ -42,6 +43,45 @@ const severityStyle: Record<string, { background: string; color: string }> = {
   Info: { background: '#dbeafe', color: '#1e40af' },
   Warning: { background: '#fef9c3', color: '#854d0e' },
   Critical: { background: '#fee2e2', color: '#991b1b' },
+};
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: 'easeOut' as const },
+  },
+};
+
+const cardContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.06,
+    },
+  },
+};
+
+const cardItemVariants = {
+  hidden: { opacity: 0, y: 16, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.28, ease: 'easeOut' as const },
+  },
 };
 
 export default function SuperAdminAuditLogs() {
@@ -89,9 +129,9 @@ export default function SuperAdminAuditLogs() {
           <button className="btn-primary w-full justify-center sm:w-auto">
             <Shield size={14} />
             Run Integrity Check
-          </button>
+          </motion.button>
         </div>
-      </div>
+      </motion.div>
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 gap-3 mb-6 sm:grid-cols-2 xl:grid-cols-4 sm:gap-4">
@@ -101,12 +141,12 @@ export default function SuperAdminAuditLogs() {
           { label: 'Warnings', value: '52', color: '#854d0e' },
           { label: 'Critical Alerts', value: '15', color: '#991b1b' },
         ].map((stat) => (
-          <div key={stat.label} className="stat-card">
+          <div key={stat.label} className="stat-card text-center">
             <p style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', margin: '0 0 8px' }}>{stat.label}</p>
             <p style={{ fontSize: '24px', fontWeight: '700', color: stat.color, margin: 0 }}>{stat.value}</p>
           </div>
         ))}
-      </div>
+      </motion.div>
 
       {/* Audit Log Table */}
       <div className="crm-card">
@@ -244,7 +284,7 @@ export default function SuperAdminAuditLogs() {
           <span style={{ fontSize: '12px', color: '#6b7280' }}>Showing {filteredLogs.length} of {logs.length} events</span>
           <span style={{ fontSize: '11px', color: '#9ca3af' }}>Logs are immutable and blockchain-verifiable</span>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
