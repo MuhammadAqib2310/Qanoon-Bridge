@@ -12,6 +12,7 @@ import {
   ArrowRight, ArrowLeft, CheckCircle
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { authService } from '@/services/api';
 
 const registerSchema = z.object({
   full_name: z.string().min(2, 'Full name is required'),
@@ -80,11 +81,16 @@ function RegisterContent() {
   const onSubmit: SubmitHandler<RegisterFormValues> = async (data) => {
     setIsLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      toast.success('Registration submitted for review!');
+      await authService.register({
+        ...data,
+        role: role as 'citizen' | 'lawyer',
+        experience_years: data.experience_years ? Number(data.experience_years) : undefined,
+      });
+      toast.success('Registration submitted! Please sign in.');
       router.push('/login');
-    } catch {
-      toast.error('Registration failed. Please try again.');
+    } catch (err: any) {
+      const msg = err?.response?.data?.error || err?.message || 'Registration failed. Please try again.';
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }

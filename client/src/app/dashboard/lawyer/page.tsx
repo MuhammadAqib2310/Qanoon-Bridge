@@ -1,12 +1,12 @@
 'use client';
 
 import { useAuth } from '@/context/AuthContext';
+import { useRouter } from 'next/navigation';
 import {
   FileText,
   MapPin,
   ChevronRight,
   CheckCircle,
-  XCircle,
   Scale,
   Plus,
 } from 'lucide-react';
@@ -19,6 +19,7 @@ const urgencyStyle: Record<string, { background: string; color: string }> = {
 
 export default function LawyerDashboard() {
   const { user } = useAuth();
+  const router = useRouter();
 
   const caseload = [
     { id: 'LD-4029', title: 'Cyber Fraud (Batched Filing)', urgency: 'High', location: 'Rawalpindi', date: '2026-03-26' },

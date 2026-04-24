@@ -2,7 +2,10 @@
 
 import { useAuth } from '@/context/AuthContext';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { caseService } from '@/services/api';
+import type { Case } from '@/types';
+import Link from 'next/link';
 import {
   FileText,
   Clock,
@@ -15,22 +18,18 @@ import {
 } from 'lucide-react';
 
 const statusStyle: Record<string, { background: string; color: string }> = {
-  'resolved': { background: '#dcf5e7', color: '#01411C' },
-  'assigned': { background: '#dbeafe', color: '#1e40af' },
-  'pending': { background: '#fef9c3', color: '#854d0e' },
-  'under_review': { background: '#fef9c3', color: '#854d0e' },
+  resolved:     { background: '#dcf5e7', color: '#01411C' },
+  assigned:     { background: '#dbeafe', color: '#1e40af' },
+  submitted:    { background: '#fef9c3', color: '#854d0e' },
+  under_review: { background: '#fef9c3', color: '#854d0e' },
+  in_progress:  { background: '#ede9fe', color: '#6d28d9' },
+  closed:       { background: '#f3f4f6', color: '#6b7280' },
+  rejected:     { background: '#fee2e2', color: '#991b1b' },
 };
-
-interface Case {
-  id: string;
-  title: string;
-  status: string;
-  created_at: string;
-  location?: string;
-}
 
 export default function CitizenDashboard() {
   const { user } = useAuth();
+  const router = useRouter();
   const [cases, setCases] = useState<Case[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,49 +54,50 @@ export default function CitizenDashboard() {
   }, [user]);
 
   const stats = [
-    { 
-      label: 'Total Submissions', 
-      value: cases.length.toString(), 
-      icon: FileText 
+    {
+      label: 'Total Submissions',
+      value: cases.length.toString(),
+      icon: FileText,
     },
-    { 
-      label: 'Under Review', 
-      value: cases.filter(c => c.status === 'pending' || c.status === 'under_review').length.toString(), 
-      icon: Clock 
+    {
+      label: 'Under Review',
+      value: cases.filter(c => c.status === 'submitted' || c.status === 'under_review').length.toString(),
+      icon: Clock,
     },
-    { 
-      label: 'Counsel Assigned', 
-      value: cases.filter(c => c.status === 'assigned').length.toString(), 
-      icon: UserCheck 
+    {
+      label: 'Counsel Assigned',
+      value: cases.filter(c => c.status === 'assigned' || c.status === 'in_progress').length.toString(),
+      icon: UserCheck,
     },
-    { 
-      label: 'Resolved', 
-      value: cases.filter(c => c.status === 'resolved').length.toString(), 
-      icon: FileCheck 
+    {
+      label: 'Resolved',
+      value: cases.filter(c => c.status === 'resolved').length.toString(),
+      icon: FileCheck,
     },
   ];
 
   const formatDate = (dateString: string) => {
+    if (!dateString) return '—';
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: '2-digit',
-      day: '2-digit'
+      day: '2-digit',
     });
   };
 
   const formatStatus = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return 'Under Review';
-      case 'under_review':
-        return 'Under Review';
-      case 'assigned':
-        return 'Lawyer Assigned';
-      case 'resolved':
-        return 'Resolved';
-      default:
-        return status.charAt(0).toUpperCase() + status.slice(1);
-    }
+    const map: Record<string, string> = {
+      submitted:    'Submitted',
+      under_review: 'Under Review',
+      validated:    'Validated',
+      assigned:     'Lawyer Assigned',
+      in_progress:  'In Progress',
+      aggregated:   'Aggregated',
+      resolved:     'Resolved',
+      closed:       'Closed',
+      rejected:     'Rejected',
+    };
+    return map[status] ?? status.charAt(0).toUpperCase() + status.slice(1);
   };
 
   return (
@@ -108,7 +108,7 @@ export default function CitizenDashboard() {
           <h1 className="page-title">Welcome, {user?.full_name || 'Citizen'}</h1>
           <p className="page-subtitle">Citizen Legal Portal — track your case submissions and legal proceedings</p>
         </div>
-        <button className="btn-primary">
+        <button className="btn-primary" onClick={() => router.push('/dashboard/citizen/cases')}>
           <Plus size={14} />
           New Case Filing
         </button>
@@ -198,10 +198,10 @@ export default function CitizenDashboard() {
                       <td>
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#6b7280' }}>
                           <MapPin size={11} />
-                          {caseItem.location || 'Not specified'}
+                          {caseItem.location_city || caseItem.location_district || 'Not specified'}
                         </span>
                       </td>
-                      <td style={{ color: '#9ca3af' }}>{formatDate(caseItem.created_at)}</td>
+                      <td style={{ color: '#9ca3af' }}>{formatDate(caseItem.submitted_at)}</td>
                       <td>
                         <span className="badge" style={statusStyle[caseItem.status] || { background: '#f3f4f6', color: '#6b7280' }}>
                           {formatStatus(caseItem.status)}
@@ -241,7 +241,7 @@ export default function CitizenDashboard() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
                 {[
-                  { label: 'Your Location', value: user?.city || 'Not set' },
+                  { label: 'Your Location', value: 'Pakistan' },
                   { label: 'Area Coverage', value: 'Available' },
                   { label: 'Legal Support', value: '24/7' },
                 ].map((item, i) => (
@@ -254,7 +254,7 @@ export default function CitizenDashboard() {
                   </div>
                 ))}
               </div>
-              <button className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: '14px' }}>
+              <button className="btn-primary" style={{ width: '100%', justifyContent: 'center', marginTop: '14px' }} onClick={() => router.push('/dashboard/citizen/find')}>
                 Find a Lawyer
               </button>
             </div>
@@ -266,14 +266,19 @@ export default function CitizenDashboard() {
               <h3 style={{ fontSize: '13px', fontWeight: '600', color: '#111827', margin: 0 }}>Quick Actions</h3>
             </div>
             <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {['Submit New Case', 'Upload Documents', 'Contact Support'].map((action) => (
-                <button
-                  key={action}
+              {[
+                { label: 'Submit New Case', href: '/dashboard/citizen/cases' },
+                { label: 'Upload Documents', href: '/dashboard/citizen/cases' },
+                { label: 'Contact Support', href: '/contact' },
+              ].map(({ label, href }) => (
+                <Link
+                  key={label}
+                  href={href}
                   className="btn-secondary"
                   style={{ justifyContent: 'flex-start', width: '100%' }}
                 >
-                  {action}
-                </button>
+                  {label}
+                </Link>
               ))}
             </div>
           </div>

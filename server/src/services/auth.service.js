@@ -6,24 +6,15 @@ class AuthService {
     async register(userData) {
         const { email, password, full_name, phone, cnic, role, ...lawyerData } = userData;
 
-        // Check if user already exists
-        const existingUser = await db('users').where({ email }).first();
-        if (existingUser) {
-            throw new Error('User with this email already exists');
-        }
-
-        // Validate CNIC format and uniqueness
-        if (cnic) {
-            const existingCnic = await db('users').where({ cnic }).first();
-            if (existingCnic) {
-                throw new Error('User with this CNIC already exists');
-            }
-        }
-
-        // Get default tenant
+        // Check if user already exists in default tenant
         const tenant = await db('tenants').where({ slug: 'default' }).first();
         if (!tenant) {
-            throw new Error('Default tenant not found');
+            throw new Error('Default tenant not found. Please run database migrations first.');
+        }
+
+        const existingUser = await db('users').where({ email, tenant_id: tenant.id }).first();
+        if (existingUser) {
+            throw new Error('User with this email already exists');
         }
 
         // Get role
@@ -111,9 +102,12 @@ class AuthService {
         }
 
         // Check if user is verified
-        if (!user.is_verified) {
+        // Super admin and admin bypass verification check
+        const roleRecord2 = await db('roles').where({ id: user.role_id }).first();
+        const bypassVerification = roleRecord2 && ['super_admin', 'admin'].includes(roleRecord2.name);
+        if (!user.is_verified && !bypassVerification) {
             await this.logFailedLogin(email, ipAddress, 'account_not_verified');
-            throw new Error('Account is not verified. Please verify your email first.');
+            throw new Error('Account is not verified. Please contact your administrator.');
         }
 
         // Reset failed login attempts on successful login
@@ -123,8 +117,8 @@ class AuthService {
             last_login: db.fn.now()
         });
 
-        // Get role name
-        const role = await db('roles').where({ id: user.role_id }).first();
+        // Get role name (reuse roleRecord2)
+        const role = roleRecord2;
 
         // Generate tokens
         const accessToken = generateAccessToken({

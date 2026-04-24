@@ -3,139 +3,98 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { Scale, ArrowRight, Menu, X, Shield, Users, Landmark } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { cn } from '@/utils/cn';
+import { ArrowRight, Menu, X } from 'lucide-react';
+
+const navLinks = [
+  { name: 'Features', href: '/#features' },
+  { name: 'Jurisdiction', href: '/#how-it-works' },
+  { name: 'Practitioners', href: '/#features' },
+  { name: 'Case Registry', href: '/#how-it-works' },
+];
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
 
-  // Hide navbar on dashboard routes
-  if (pathname.startsWith('/dashboard')) return null;
-
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { name: 'Features', href: '/#features' },
-    { name: 'Jurisdiction', href: '/#how-it-works' },
-    { name: 'Practitioners', href: '/#features' },
-    { name: 'Case Registry', href: '/#how-it-works' },
-  ];
+  // Hide navbar on dashboard routes — after hooks
+  if (pathname.startsWith('/dashboard')) return null;
 
   return (
-    <nav
-      className={cn(
-        'fixed top-0 w-full z-50 transition-all duration-500',
-        scrolled
-          ? 'bg-white/90 backdrop-blur-xl shadow-[0_10px_40px_rgba(1,65,28,0.05)] border-b border-green-50 py-3'
-          : 'bg-transparent py-6'
-      )}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center">
-          <Link href="/" className="flex items-center group">
-            <div className="relative h-11 w-11 overflow-hidden rounded-xl shadow-lg border-2 border-pak-green group-hover:scale-105 transition-all duration-300">
-               <img src="/QanoonBridge.jpeg" alt="Logo" className="h-full w-full object-cover" />
-            </div>
-            <span className="ml-3.5 text-2xl font-black text-pak-green-dark font-display uppercase tracking-tighter">
-              QanoonBridge
-            </span>
-          </Link>
-
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-10">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-[11px] font-black text-gray-500 hover:text-pak-green uppercase tracking-[0.2em] transition-all"
-              >
-                {link.name}
-              </Link>
-            ))}
-            
-            <div className="h-6 w-px bg-green-50 mx-2"></div>
-            
-            <div className="flex items-center gap-4">
-              <Link
-                href="/login"
-                className="px-6 py-2.5 text-xs font-black text-pak-green uppercase tracking-widest hover:bg-green-50 rounded-xl transition-all"
-              >
-                Access Portal
-              </Link>
-              <Link
-                href="/register"
-                className="px-7 py-3 bg-pak-green text-white rounded-xl shadow-xl shadow-green-100/50 hover:bg-pak-green-light hover:scale-105 font-black text-xs uppercase tracking-[0.1em] transition-all duration-300 flex items-center gap-2.5"
-              >
-                Register
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+    <nav style={{
+      position: 'fixed', top: 0, width: '100%', zIndex: 50,
+      transition: 'all 0.3s',
+      background: scrolled ? 'rgba(255,255,255,0.95)' : 'transparent',
+      backdropFilter: scrolled ? 'blur(16px)' : 'none',
+      borderBottom: scrolled ? '1px solid #f0faf4' : 'none',
+      boxShadow: scrolled ? '0 4px 20px rgba(1,65,28,0.05)' : 'none',
+      padding: scrolled ? '12px 0' : '20px 0',
+    }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
+          <div style={{ width: '36px', height: '36px', overflow: 'hidden', borderRadius: '8px', border: '2px solid #01411C' }}>
+            <img src="/QanoonBridge.jpeg" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           </div>
+          <span style={{ fontSize: '18px', fontWeight: '800', color: '#01411C', letterSpacing: '-0.02em' }}>QanoonBridge</span>
+        </Link>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2 text-pak-green hover:bg-green-50 rounded-xl transition-all"
-            >
-              {isMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
-            </button>
+        {/* Desktop Nav */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }} className="nav-desktop">
+          {navLinks.map(link => (
+            <Link key={link.name} href={link.href} style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280', textDecoration: 'none', transition: 'color 0.2s' }}>
+              {link.name}
+            </Link>
+          ))}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <Link href="/login" style={{ fontSize: '13px', fontWeight: '600', color: '#01411C', textDecoration: 'none', padding: '8px 16px', borderRadius: '8px', transition: 'background 0.2s' }}>
+              Sign In
+            </Link>
+            <Link href="/register" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '10px 20px', background: '#01411C', color: 'white', borderRadius: '8px', fontSize: '13px', fontWeight: '700', textDecoration: 'none' }}>
+              Register <ArrowRight size={14} />
+            </Link>
           </div>
         </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          className="nav-mobile-btn"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#01411C', display: 'none' }}
+        >
+          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
       </div>
 
       {/* Mobile Menu */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="absolute top-full left-0 w-full bg-white shadow-2xl py-8 px-6 md:hidden border-b border-green-50 overflow-hidden"
-          >
-            <div className="flex flex-col gap-6">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsMenuOpen(false)}
-                  className="text-sm font-black text-gray-400 uppercase tracking-widest px-4 py-2 hover:text-pak-green transition-all"
-                >
-                  {link.name}
-                </Link>
-              ))}
-              
-              <hr className="border-green-50" />
-              
-              <div className="flex flex-col gap-4">
-                <Link
-                  href="/login"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="w-full py-4 text-center font-black text-pak-green uppercase tracking-[0.2em] text-xs hover:bg-green-50 rounded-2xl transition-all"
-                >
-                  Access Portal
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="w-full bg-pak-green text-white text-center py-5 rounded-2xl font-black shadow-2xl shadow-green-100 uppercase tracking-[0.2em] text-xs"
-                >
-                  Register Now
-                </Link>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isMenuOpen && (
+        <div style={{ background: 'white', borderTop: '1px solid #f0faf4', padding: '16px 24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {navLinks.map(link => (
+            <Link key={link.name} href={link.href} onClick={() => setIsMenuOpen(false)} style={{ fontSize: '14px', fontWeight: '600', color: '#374151', textDecoration: 'none', padding: '8px 0' }}>
+              {link.name}
+            </Link>
+          ))}
+          <hr style={{ border: 'none', borderTop: '1px solid #f3f4f6' }} />
+          <Link href="/login" onClick={() => setIsMenuOpen(false)} style={{ fontSize: '14px', fontWeight: '600', color: '#01411C', textDecoration: 'none', padding: '10px 0', textAlign: 'center' }}>
+            Sign In
+          </Link>
+          <Link href="/register" onClick={() => setIsMenuOpen(false)} style={{ display: 'block', padding: '12px', background: '#01411C', color: 'white', borderRadius: '8px', fontSize: '14px', fontWeight: '700', textDecoration: 'none', textAlign: 'center' }}>
+            Register Now
+          </Link>
+        </div>
+      )}
+
+      <style jsx>{`
+        @media (max-width: 768px) {
+          .nav-desktop { display: none !important; }
+          .nav-mobile-btn { display: block !important; }
+        }
+      `}</style>
     </nav>
   );
 };

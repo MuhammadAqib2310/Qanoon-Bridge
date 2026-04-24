@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Scale, Users, MapPin, TrendingUp, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, ChevronRight, Activity, Zap } from 'lucide-react';
+import { Scale, Users, MapPin, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, Activity, Zap } from 'lucide-react';
 
 export default function Home() {
   return (
@@ -186,7 +186,7 @@ export default function Home() {
                 title: 'Identity Verification',
                 description: 'Rigorous multi-step onboarding for legal professionals through bar license validation.',
               },
-            ].map(({ icon: Icon, title, description }, idx) => (
+            ].map(({ icon: Icon, title, description }) => (
               <div key={title} className="crm-card" style={{ padding: '40px', position: 'relative', overflow: 'hidden' }}>
                 <div style={{ position: 'absolute', top: '-20px', right: '-20px', width: '100px', height: '100px', background: 'radial-gradient(circle, rgba(1,65,28,0.05) 0%, rgba(255,255,255,0) 70%)', borderRadius: '50%' }} />
                 <div style={{

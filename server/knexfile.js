@@ -1,72 +1,38 @@
 require('dotenv').config();
 
+const connection = {
+    host:     process.env.DB_HOST,
+    port:     parseInt(process.env.DB_PORT, 10) || 5432,
+    database: process.env.DB_NAME     || 'postgres',
+    user:     process.env.DB_USER     || 'postgres',
+    password: process.env.DB_PASSWORD,
+    ssl:      { rejectUnauthorized: false },
+};
+
 module.exports = {
     development: {
         client: 'pg',
-        connection: {
-            host: process.env.DB_HOST || 'localhost',
-            port: parseInt(process.env.DB_PORT, 10) || 5432,
-            database: process.env.DB_NAME || 'qanoonbridge',
-            user: process.env.DB_USER || 'postgres',
-            password: process.env.DB_PASSWORD || '',
-            ssl: false, // Disable SSL for local development
-        },
+        connection,
         migrations: {
             directory: './migrations',
-            tableName: 'knex_migrations',
+            tableName:  'knex_migrations',
         },
         seeds: {
             directory: './seeds',
         },
-        pool: {
-            min: 2,
-            max: 10,
-        },
-    },
-
-    staging: {
-        client: 'pg',
-        connection: {
-            host: process.env.DB_HOST,
-            port: parseInt(process.env.DB_PORT, 10) || 5432,
-            database: process.env.DB_NAME,
-            user: process.env.DB_USER,
-            password: process.env.DB_PASSWORD,
-            ssl: false,
-        },
-        migrations: {
-            directory: './migrations',
-            tableName: 'knex_migrations',
-        },
-        seeds: {
-            directory: './seeds',
-        },
-        pool: {
-            min: 2,
-            max: 10,
-        },
+        pool: { min: 2, max: 10 },
     },
 
     production: {
         client: 'pg',
-        connection: {
-            host: process.env.DB_HOST,
-            port: parseInt(process.env.DB_PORT, 10) || 5432,
-            database: process.env.DB_NAME,
-            user: process.env.DB_USER,
-            password: process.env.DB_PASSWORD,
-            ssl: { rejectUnauthorized: false },
-        },
+        connection,
         migrations: {
             directory: './migrations',
-            tableName: 'knex_migrations',
+            tableName:  'knex_migrations',
         },
         seeds: {
             directory: './seeds',
         },
-        pool: {
-            min: 2,
-            max: 20,
-        },
+        pool: { min: 2, max: 20 },
     },
 };

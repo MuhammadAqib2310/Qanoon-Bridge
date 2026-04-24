@@ -1,55 +1,74 @@
 'use client';
 
 import * as React from 'react';
-import { motion, HTMLMotionProps } from 'framer-motion';
-import { cn } from '@/utils/cn';
-import { Loader2 } from 'lucide-react';
 
-interface ButtonProps extends HTMLMotionProps<'button'> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg' | 'icon';
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
-  children?: React.ReactNode;
 }
 
+const variantStyles: Record<string, React.CSSProperties> = {
+  primary: {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+    padding: '10px 20px', background: 'linear-gradient(135deg, #01411C 0%, #006b2d 100%)',
+    color: '#ffffff', borderRadius: '8px', fontSize: '14px', fontWeight: '600',
+    border: 'none', cursor: 'pointer', transition: 'all 0.2s',
+    boxShadow: '0 1px 3px rgba(1,65,28,0.3)', whiteSpace: 'nowrap' as const,
+  },
+  secondary: {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+    padding: '10px 20px', background: '#ffffff', color: '#374151',
+    borderRadius: '8px', fontSize: '14px', fontWeight: '600',
+    border: '1px solid #e5e7eb', cursor: 'pointer', transition: 'all 0.2s',
+    whiteSpace: 'nowrap' as const,
+  },
+  ghost: {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
+    padding: '8px 14px', background: 'transparent', color: '#64748b',
+    borderRadius: '6px', fontSize: '13px', fontWeight: '500',
+    border: 'none', cursor: 'pointer', transition: 'all 0.15s',
+  },
+  danger: {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+    padding: '8px 16px', background: '#fef2f2', color: '#dc2626',
+    borderRadius: '6px', fontSize: '13px', fontWeight: '600',
+    border: '1px solid #fecaca', cursor: 'pointer', transition: 'all 0.15s',
+  },
+};
+
+const sizeOverrides: Record<string, React.CSSProperties> = {
+  sm: { padding: '6px 14px', fontSize: '12px' },
+  md: {},
+  lg: { padding: '14px 28px', fontSize: '15px' },
+};
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', isLoading, disabled, children, ...props }, ref) => {
-    const variants = {
-      primary: 'bg-pak-green text-white shadow-xl shadow-green-100/50 hover:bg-pak-green-light border border-white/10',
-      secondary: 'bg-white text-pak-green-dark border border-green-50 shadow-sm hover:bg-green-50 font-black',
-      outline: 'bg-transparent border-2 border-pak-green text-pak-green hover:bg-green-50',
-      ghost: 'bg-transparent text-gray-500 hover:bg-green-50 hover:text-pak-green',
-      danger: 'bg-red-600 text-white shadow-lg shadow-red-100 hover:bg-red-700',
-    };
-
-    const sizes = {
-      sm: 'px-6 py-2.5 text-xs font-black uppercase tracking-widest rounded-xl',
-      md: 'px-8 py-4 text-sm font-black uppercase tracking-[0.1em] rounded-2xl',
-      lg: 'px-12 py-6 text-xl font-black rounded-[2rem]',
-      icon: 'p-4 rounded-2xl',
-    };
-
+  ({ variant = 'primary', size = 'md', isLoading, disabled, children, style, ...props }, ref) => {
     return (
-      <motion.button
-        ref={ref as any}
-        whileHover={!disabled && !isLoading ? { scale: 1.01, y: -2 } : {}}
-        whileTap={!disabled && !isLoading ? { scale: 0.98 } : {}}
+      <button
+        ref={ref}
         disabled={disabled || isLoading}
-        className={cn(
-          'inline-flex items-center justify-center gap-3 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed select-none',
-          variants[variant],
-          sizes[size],
-          className
-        )}
+        style={{
+          ...variantStyles[variant],
+          ...sizeOverrides[size],
+          ...(disabled || isLoading ? { opacity: 0.6, cursor: 'not-allowed' } : {}),
+          ...style,
+        }}
         {...props}
       >
-        {isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
-        {children as React.ReactNode}
-      </motion.button>
+        {isLoading && (
+          <span style={{
+            width: '14px', height: '14px', border: '2px solid rgba(255,255,255,0.3)',
+            borderTopColor: '#fff', borderRadius: '50%',
+            display: 'inline-block', animation: 'spin 0.7s linear infinite',
+          }} />
+        )}
+        {children}
+      </button>
     );
   }
 );
 
 Button.displayName = 'Button';
-
 export default Button;
