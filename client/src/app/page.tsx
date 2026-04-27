@@ -1,241 +1,376 @@
 'use client';
 
 import Link from 'next/link';
-import { Scale, Users, MapPin, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, Activity, Zap } from 'lucide-react';
+import { Scale, Users, MapPin, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, Activity, Zap, Star } from 'lucide-react';
+
+/* ── Premium Legal Brand Palette ──────────────────────────────
+   Navy:   #0F172A   Teal:  #0F766E   Gold:  #D4AF37
+   BG:     #F8FAFC   Border:#E2E8F0
+──────────────────────────────────────────────────────────── */
+
+const N = '#0F172A';      // deep navy
+const T = '#0F766E';      // emerald teal
+const G = '#D4AF37';      // gold
+const BG = '#F8FAFC';     // soft white bg
+const BR = '#E2E8F0';     // light gray border
+const NL = '#1E293B';     // navy light
 
 export default function Home() {
   return (
-    <div className="hero-gradient" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Navigation */}
-      <nav className="glass-nav" style={{
-        position: 'sticky', top: 0, zIndex: 50, transition: 'all 0.3s ease'
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-sans)', background: BG }}>
+
+      {/* ── Navigation ── */}
+      <nav style={{
+        position: 'sticky', top: 0, zIndex: 50,
+        background: 'rgba(248,250,252,0.92)',
+        backdropFilter: 'blur(24px) saturate(180%)',
+        borderBottom: `1px solid ${BR}`,
+        boxShadow: '0 1px 0 rgba(15,23,42,0.06)',
       }}>
-        <div className="home-nav-shell" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px', height: '70px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" className="home-brand" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-            <div style={{ 
-              width: '40px', height: '40px', overflow: 'hidden', borderRadius: '8px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-              border: '2px solid var(--pak-green)'
+        <div style={{ maxWidth: '1160px', margin: '0 auto', padding: '0 28px', height: '68px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '11px', textDecoration: 'none' }}>
+            <div style={{
+              width: '38px', height: '38px', borderRadius: '10px', overflow: 'hidden',
+              border: `2px solid ${T}`, flexShrink: 0,
+              boxShadow: `0 0 0 3px rgba(15,118,110,0.12)`,
             }}>
-              <img 
-                src="/QanoonBridge.jpeg" 
-                alt="QanoonBridge Logo" 
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
-              />
+              <img src="/QanoonBridge.jpeg" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
-            <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.02em', fontFamily: 'var(--font-display)' }}>QanoonBridge</span>
+            <span style={{ fontSize: '17px', fontWeight: '800', color: N, letterSpacing: '-0.03em', fontFamily: 'var(--font-display)' }}>
+              QanoonBridge
+            </span>
           </Link>
-          <div className="home-nav-actions" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <Link href="/contact" style={{ fontSize: '14px', fontWeight: '500', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Link href="/contact" style={{ fontSize: '13.5px', fontWeight: '500', color: '#475569', padding: '8px 16px', borderRadius: '8px' }}>
               Contact
             </Link>
-            <Link href="/login" className="btn-secondary">
+            <Link href="/login" style={{
+              fontSize: '13.5px', fontWeight: '600', color: N,
+              padding: '9px 20px', borderRadius: '9px',
+              border: `1.5px solid ${BR}`, background: 'white',
+              boxShadow: '0 1px 4px rgba(15,23,42,0.08)',
+              transition: 'all 0.18s',
+            }}>
               Sign In
             </Link>
-            <Link href="/register" className="btn-primary">
+            <Link href="/register" style={{
+              fontSize: '13.5px', fontWeight: '700', color: 'white',
+              padding: '9px 20px', borderRadius: '9px',
+              background: `linear-gradient(135deg, ${T} 0%, #0D9488 100%)`,
+              boxShadow: `0 3px 12px rgba(15,118,110,0.35)`,
+              transition: 'all 0.18s',
+            }}>
               Get Started
             </Link>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="home-hero" style={{ padding: '100px 24px 80px', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '-10%', right: '-5%', width: '500px', height: '500px', background: 'radial-gradient(circle, rgba(1,65,28,0.06) 0%, rgba(255,255,255,0) 70%)', borderRadius: '50%', zIndex: 0 }} />
-        <div className="home-hero-grid" style={{ maxWidth: '1200px', margin: '0 auto', position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '64px', alignItems: 'center' }}>
+      {/* ── Hero ── */}
+      <section style={{ padding: '88px 28px 80px', position: 'relative', overflow: 'hidden',
+        background: `linear-gradient(160deg, ${N} 0%, ${NL} 55%, #1a3a4a 100%)`,
+      }}>
+        {/* Decorative mesh */}
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: `radial-gradient(circle at 70% 20%, rgba(15,118,110,0.18) 0%, transparent 55%), radial-gradient(circle at 10% 80%, rgba(212,175,55,0.10) 0%, transparent 50%)`, pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1px', background: `linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent)` }} />
+
+        <div style={{ maxWidth: '1160px', margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '64px', alignItems: 'center', position: 'relative', zIndex: 1 }} className="hero-grid">
+
+          {/* Left */}
           <div className="animate-fade-in-up">
+            {/* Badge */}
             <div style={{
               display: 'inline-flex', alignItems: 'center', gap: '8px',
-              padding: '8px 16px', background: '#f0faf4', border: '1px solid #dcf5e7',
-              borderRadius: '99px', marginBottom: '24px', boxShadow: '0 2px 10px rgba(1,65,28,0.05)'
+              padding: '7px 16px', borderRadius: '99px', marginBottom: '32px',
+              background: 'rgba(212,175,55,0.12)',
+              border: `1px solid rgba(212,175,55,0.3)`,
             }}>
-              <Shield size={14} color="#059669" />
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#059669', letterSpacing: '0.02em', textTransform: 'uppercase' }}>
-                Secure Legal Portal of Pakistan
+              <Shield size={13} color={G} />
+              <span style={{ fontSize: '11.5px', fontWeight: '700', color: G, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                Pakistan&apos;s Premier Legal Platform
               </span>
             </div>
 
-            <h1 className="gradient-text font-display home-hero-title" style={{
-              fontSize: '64px', fontWeight: '800',
-              lineHeight: '1.1', letterSpacing: '-0.03em', margin: '0 0 24px'
-            }}>
-              Legal Access, <br />
-              <span style={{ background: 'linear-gradient(135deg, var(--pak-green) 0%, #059669 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Elevated.</span>
+            <h1 style={{
+              fontSize: '58px', fontWeight: '800', lineHeight: '1.07',
+              letterSpacing: '-0.04em', margin: '0 0 24px',
+              fontFamily: 'var(--font-display)', color: 'white',
+            }} className="hero-title">
+              Justice,{' '}
+              <span style={{
+                background: `linear-gradient(135deg, ${G} 0%, #F0D060 60%, ${G} 100%)`,
+                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+              }}>
+                Accessible
+              </span>
+              <br />to Everyone.
             </h1>
 
-            <p className="home-hero-copy" style={{
-              fontSize: '18px', color: '#64748b', lineHeight: '1.7',
-              margin: '0 0 40px', maxWidth: '540px'
-            }}>
-              A state-of-the-art case management and lawyer matching platform. Redefining legal access with precision geofencing, verified professionals, and powerful analytics.
+            <p style={{ fontSize: '17px', color: 'rgba(255,255,255,0.68)', lineHeight: '1.72', margin: '0 0 40px', maxWidth: '500px', letterSpacing: '-0.01em' }} className="hero-copy">
+              Connect with verified lawyers, submit cases, and track legal proceedings — all in one secure platform built for Pakistan.
             </p>
 
-            <div className="home-cta-row" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-              <Link href="/register?role=citizen" className="btn-primary" style={{ padding: '14px 28px', fontSize: '15px' }}>
-                <FileText size={18} />
+            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }} className="hero-cta">
+              <Link href="/register?role=citizen" style={{
+                display: 'inline-flex', alignItems: 'center', gap: '9px',
+                padding: '14px 28px', borderRadius: '11px', fontSize: '14.5px', fontWeight: '700',
+                color: N, background: `linear-gradient(135deg, ${G} 0%, #E8C84A 100%)`,
+                boxShadow: `0 6px 20px rgba(212,175,55,0.40)`,
+                letterSpacing: '-0.01em', transition: 'all 0.2s',
+              }}>
+                <FileText size={16} />
                 Submit a Case
-                <ArrowRight size={18} />
+                <ArrowRight size={16} />
               </Link>
-              <Link href="/register?role=lawyer" className="btn-secondary" style={{ padding: '14px 28px', fontSize: '15px' }}>
-                <Scale size={18} />
-                Join as Professional
+              <Link href="/register?role=lawyer" style={{
+                display: 'inline-flex', alignItems: 'center', gap: '9px',
+                padding: '14px 28px', borderRadius: '11px', fontSize: '14.5px', fontWeight: '600',
+                color: 'white', background: 'rgba(255,255,255,0.08)',
+                border: '1.5px solid rgba(255,255,255,0.18)',
+                letterSpacing: '-0.01em', transition: 'all 0.2s',
+                backdropFilter: 'blur(8px)',
+              }}>
+                <Scale size={16} />
+                Join as Lawyer
               </Link>
             </div>
 
-            <div className="home-trust-row" style={{ display: 'flex', gap: '32px', marginTop: '48px', paddingTop: '32px', borderTop: '1px solid var(--border)' }}>
+            {/* Trust row */}
+            <div style={{ display: 'flex', gap: '28px', marginTop: '44px', paddingTop: '32px', borderTop: '1px solid rgba(255,255,255,0.1)', flexWrap: 'wrap' }} className="trust-row">
               {[
                 { icon: CheckCircle, text: 'Verified Advocates' },
-                { icon: Shield, text: 'Data Isolation' },
+                { icon: Shield, text: 'Secure & Private' },
                 { icon: Globe, text: 'National Coverage' },
               ].map(({ icon: Icon, text }, i) => (
                 <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Icon size={16} color="#059669" />
-                  <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>{text}</span>
+                  <Icon size={15} color={T} />
+                  <span style={{ fontSize: '13px', fontWeight: '600', color: 'rgba(255,255,255,0.65)', letterSpacing: '-0.01em' }}>{text}</span>
                 </div>
               ))}
             </div>
           </div>
 
+          {/* Right — Luxury Activity Card */}
           <div className="animate-fade-in-up delay-200" style={{ position: 'relative' }}>
-            <div className="glass-card home-activity-card" style={{ padding: '32px', borderRadius: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
-                <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#0f172a', margin: 0 }}>Recent Activities</h3>
-                <Activity size={20} color="#059669" />
+            <div style={{
+              background: 'rgba(255,255,255,0.05)',
+              backdropFilter: 'blur(24px)',
+              borderRadius: '22px', padding: '28px',
+              border: '1px solid rgba(255,255,255,0.12)',
+              boxShadow: '0 32px 80px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.1)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px' }}>
+                <div>
+                  <h3 style={{ fontSize: '15px', fontWeight: '700', color: 'white', margin: '0 0 3px', letterSpacing: '-0.02em' }}>Live Activity</h3>
+                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.45)', margin: 0 }}>Real-time platform updates</p>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '7px', padding: '5px 12px', borderRadius: '99px', background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.25)' }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 6px #10b981' }} />
+                  <span style={{ fontSize: '11.5px', color: '#34d399', fontWeight: '600' }}>Live</span>
+                </div>
               </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {[
-                  { title: 'Case #4920 Assigned', time: 'Just now', type: 'match' },
-                  { title: 'New Lawyer Verified - Lahore', time: '2m ago', type: 'verify' },
-                  { title: 'Hearing Scheduled', time: '15m ago', type: 'update' },
+                  { title: 'Case #4920 Assigned', sub: 'Lahore District Court', time: 'Just now', type: 'match' },
+                  { title: 'Lawyer Verified', sub: 'Karachi — Criminal Law', time: '3m ago', type: 'verify' },
+                  { title: 'Hearing Scheduled', sub: 'Case #4891 — Islamabad', time: '18m ago', type: 'update' },
                 ].map((item, i) => (
-                  <div key={i} className="home-activity-item" style={{ display: 'flex', alignItems: 'center', gap: '16px', padding: '16px', background: '#f8fafc', borderRadius: '12px', border: '1px solid var(--border)' }}>
+                  <div key={i} style={{
+                    display: 'flex', alignItems: 'center', gap: '14px',
+                    padding: '14px 16px', borderRadius: '13px',
+                    background: 'rgba(255,255,255,0.06)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    transition: 'background 0.2s',
+                  }}>
                     <div style={{
-                      width: '40px', height: '40px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: item.type === 'match' ? '#eff6ff' : item.type === 'verify' ? '#ecfdf5' : '#fefce8'
+                      width: '40px', height: '40px', borderRadius: '11px', flexShrink: 0,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      background: i === 0 ? `rgba(15,118,110,0.25)` : i === 1 ? 'rgba(212,175,55,0.2)' : 'rgba(99,102,241,0.2)',
+                      border: i === 0 ? `1px solid rgba(15,118,110,0.35)` : i === 1 ? 'rgba(212,175,55,0.3)' : '1px solid rgba(99,102,241,0.3)',
                     }}>
-                      {item.type === 'match' ? <MapPin size={18} color="#2563eb" /> : item.type === 'verify' ? <Shield size={18} color="#059669" /> : <Zap size={18} color="#ca8a04" />}
+                      {item.type === 'match' ? <MapPin size={17} color={T} /> : item.type === 'verify' ? <Shield size={17} color={G} /> : <Zap size={17} color="#818cf8" />}
                     </div>
-                    <div>
-                      <h4 style={{ margin: '0 0 4px 0', fontSize: '14px', fontWeight: '600', color: '#0f172a' }}>{item.title}</h4>
-                      <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>{item.time}</p>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ margin: '0 0 3px', fontSize: '13.5px', fontWeight: '600', color: 'rgba(255,255,255,0.9)', letterSpacing: '-0.01em' }}>{item.title}</p>
+                      <p style={{ margin: 0, fontSize: '12px', color: 'rgba(255,255,255,0.45)' }}>{item.sub}</p>
                     </div>
+                    <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.35)', flexShrink: 0 }}>{item.time}</span>
                   </div>
                 ))}
               </div>
             </div>
-            
-            {/* Floating Element */}
-            <div className="glass-card home-floating-card" style={{ position: 'absolute', bottom: '-20px', left: '-40px', padding: '20px', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '16px', animation: 'fade-in-up 1s ease-out 0.5s both' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#dcf5e7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Landmark size={24} color="#01411C" />
+
+            {/* Floating badge */}
+            <div style={{
+              position: 'absolute', bottom: '-20px', left: '-32px',
+              background: 'white', borderRadius: '16px', padding: '16px 20px',
+              display: 'flex', alignItems: 'center', gap: '14px',
+              border: `1px solid ${BR}`,
+              boxShadow: '0 12px 40px rgba(15,23,42,0.18)',
+            }} className="floating-badge">
+              <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: `rgba(15,118,110,0.1)`, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid rgba(15,118,110,0.2)` }}>
+                <Landmark size={22} color={T} />
               </div>
               <div>
-                <p style={{ fontSize: '13px', fontWeight: '600', color: '#64748b', margin: '0 0 4px 0' }}>Jurisdiction Match</p>
-                <p style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', margin: 0 }}>99.8% Accuracy</p>
+                <p style={{ fontSize: '11px', color: '#94a3b8', margin: '0 0 3px', fontWeight: '500' }}>Jurisdiction Match</p>
+                <p style={{ fontSize: '16px', fontWeight: '800', color: N, margin: 0, letterSpacing: '-0.03em' }}>99.8% Accuracy</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="home-stats" style={{ padding: '60px 24px', background: '#ffffff', borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
-        <div className="home-stats-grid" style={{ maxWidth: '1200px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '32px' }}>
+      {/* ── Stats Bar ── */}
+      <section style={{ background: 'white', borderTop: `1px solid ${BR}`, borderBottom: `1px solid ${BR}`, padding: '0 28px' }}>
+        <div style={{ maxWidth: '1160px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)' }} className="stats-grid">
           {[
-            { label: 'Active Legal Cases', value: '15,000+' },
-            { label: 'Verified Lawyers', value: '2,500+' },
-            { label: 'Districts Served', value: '140+' },
-            { label: 'Platform Uptime', value: '99.9%' },
+            { value: '15,000+', label: 'Active Cases' },
+            { value: '2,500+', label: 'Verified Lawyers' },
+            { value: '140+', label: 'Districts Served' },
+            { value: '99.9%', label: 'Platform Uptime' },
           ].map((stat, i) => (
-            <div key={i} className="stat-card" style={{ textAlign: 'center', padding: '32px 20px' }}>
-              <div style={{ fontSize: '36px', fontWeight: '800', background: 'linear-gradient(135deg, var(--pak-green) 0%, #059669 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: '8px', fontFamily: 'var(--font-display)' }}>
+            <div key={i} style={{
+              padding: '36px 24px', textAlign: 'center',
+              borderRight: i < 3 ? `1px solid ${BR}` : 'none',
+            }} className="stat-item">
+              <div style={{
+                fontSize: '34px', fontWeight: '800', letterSpacing: '-0.04em',
+                fontFamily: 'var(--font-display)',
+                background: `linear-gradient(135deg, ${N} 0%, ${T} 100%)`,
+                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+                marginBottom: '7px',
+              }}>
                 {stat.value}
               </div>
-              <div style={{ fontSize: '14px', color: '#64748b', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stat.label}</div>
+              <div style={{ fontSize: '12.5px', color: '#64748b', fontWeight: '600', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                {stat.label}
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Features */}
-      <section className="home-features" style={{ padding: '100px 24px', background: '#f8fafc' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '64px', maxWidth: '600px', margin: '0 auto 64px' }}>
-            <h2 className="font-display" style={{ fontSize: '36px', fontWeight: '800', color: '#0f172a', margin: '0 0 16px', letterSpacing: '-0.02em' }}>
-              Core Infrastructure
+      {/* ── Features ── */}
+      <section style={{ padding: '100px 28px', background: BG }}>
+        <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '60px' }}>
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: '7px',
+              padding: '6px 16px', borderRadius: '99px', marginBottom: '18px',
+              background: `rgba(15,118,110,0.08)`, border: `1px solid rgba(15,118,110,0.2)`,
+            }}>
+              <Star size={12} color={T} />
+              <span style={{ fontSize: '11.5px', fontWeight: '700', color: T, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Core Features</span>
+            </div>
+            <h2 style={{ fontSize: '38px', fontWeight: '800', color: N, margin: '0 0 16px', letterSpacing: '-0.03em', fontFamily: 'var(--font-display)' }}>
+              Built for Pakistan&apos;s Legal System
             </h2>
-            <p style={{ fontSize: '16px', color: '#64748b', margin: 0, lineHeight: '1.6' }}>
-              Built for reliability, legal integrity, and national scale. Experience the most advanced legal CRM architecture.
+            <p style={{ fontSize: '16px', color: '#475569', margin: '0 auto', maxWidth: '520px', lineHeight: '1.68', letterSpacing: '-0.01em' }}>
+              Precision tools for citizens, lawyers, and administrators — all under one roof.
             </p>
           </div>
 
-          <div className="home-feature-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '32px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '22px' }} className="features-grid">
             {[
               {
-                icon: Scale,
-                title: 'Lifecycle Tracking',
-                description: 'Full case management from submission to resolution with immutable audit trails and real-time updates.',
+                icon: Scale, title: 'Case Lifecycle Tracking',
+                description: 'From submission to resolution — full visibility with immutable audit trails and real-time status updates.',
+                accent: T, bg: `rgba(15,118,110,0.06)`, border: `rgba(15,118,110,0.15)`,
               },
               {
-                icon: MapPin,
-                title: 'Geospatial Routing',
-                description: 'Automated jurisdiction detection to seamlessly connect users with localized, relevant legal aid.',
+                icon: MapPin, title: 'Geospatial Routing',
+                description: 'Automated jurisdiction detection connects citizens with the right lawyers in their district.',
+                accent: G, bg: `rgba(212,175,55,0.07)`, border: `rgba(212,175,55,0.2)`,
               },
               {
-                icon: Users,
-                title: 'Identity Verification',
-                description: 'Rigorous multi-step onboarding for legal professionals through bar license validation.',
+                icon: Users, title: 'Identity Verification',
+                description: 'Multi-step bar license validation ensures only qualified advocates join the platform.',
+                accent: '#6366f1', bg: 'rgba(99,102,241,0.06)', border: 'rgba(99,102,241,0.15)',
               },
-            ].map(({ icon: Icon, title, description }) => (
-              <div key={title} className="crm-card" style={{ padding: '40px', position: 'relative', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', top: '-20px', right: '-20px', width: '100px', height: '100px', background: 'radial-gradient(circle, rgba(1,65,28,0.05) 0%, rgba(255,255,255,0) 70%)', borderRadius: '50%' }} />
+            ].map(({ icon: Icon, title, description, accent, bg, border }) => (
+              <div key={title} style={{
+                background: 'white', borderRadius: '18px', padding: '34px',
+                border: `1px solid ${BR}`,
+                boxShadow: '0 2px 12px rgba(15,23,42,0.05)',
+                transition: 'transform 0.22s, box-shadow 0.22s',
+                cursor: 'default',
+              }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLElement).style.boxShadow = `0 16px 40px rgba(15,23,42,0.10)`; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 2px 12px rgba(15,23,42,0.05)'; }}
+              >
                 <div style={{
-                  width: '56px', height: '56px', background: '#ecfdf5', borderRadius: '16px',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '24px',
-                  boxShadow: '0 4px 10px rgba(5, 150, 105, 0.1)'
+                  width: '54px', height: '54px', borderRadius: '15px',
+                  background: bg, border: `1px solid ${border}`,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '22px',
                 }}>
-                  <Icon size={24} color="#059669" />
+                  <Icon size={23} color={accent} />
                 </div>
-                <h3 style={{ fontSize: '20px', fontWeight: '700', color: '#0f172a', margin: '0 0 12px' }}>{title}</h3>
-                <p style={{ fontSize: '15px', color: '#64748b', margin: 0, lineHeight: '1.6' }}>{description}</p>
+                <h3 style={{ fontSize: '17px', fontWeight: '700', color: N, margin: '0 0 11px', letterSpacing: '-0.02em' }}>{title}</h3>
+                <p style={{ fontSize: '14px', color: '#475569', margin: 0, lineHeight: '1.68', letterSpacing: '-0.005em' }}>{description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="home-cta" style={{ padding: '80px 24px', background: '#ffffff' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div className="home-cta-panel" style={{
-            background: 'linear-gradient(135deg, #01411C 0%, #002e14 100%)', 
-            borderRadius: '24px', padding: '64px',
+      {/* ── CTA ── */}
+      <section style={{ padding: '88px 28px', background: 'white' }}>
+        <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
+          <div style={{
+            background: `linear-gradient(135deg, ${N} 0%, #1E293B 50%, #0F3460 100%)`,
+            borderRadius: '24px', padding: '72px 64px',
             display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
-            boxShadow: '0 20px 40px -10px rgba(1,65,28,0.4)', position: 'relative', overflow: 'hidden'
-          }}>
-            <div style={{ position: 'absolute', top: '-50%', left: '-10%', width: '600px', height: '600px', background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%)', borderRadius: '50%' }} />
-            
-            <h2 className="font-display" style={{ fontSize: '40px', fontWeight: '800', color: '#ffffff', margin: '0 0 20px', letterSpacing: '-0.02em', position: 'relative', zIndex: 1 }}>
+            position: 'relative', overflow: 'hidden',
+            boxShadow: `0 28px 72px rgba(15,23,42,0.35)`,
+          }} className="cta-panel">
+            <div style={{ position: 'absolute', inset: 0, backgroundImage: `radial-gradient(circle at 80% 20%, rgba(15,118,110,0.2) 0%, transparent 50%), radial-gradient(circle at 10% 80%, rgba(212,175,55,0.12) 0%, transparent 50%)`, pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1px', background: `linear-gradient(90deg, transparent, rgba(212,175,55,0.5), transparent)` }} />
+
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: '8px',
+              padding: '7px 16px', borderRadius: '99px', marginBottom: '26px',
+              background: 'rgba(212,175,55,0.12)', border: `1px solid rgba(212,175,55,0.3)`,
+              position: 'relative', zIndex: 1,
+            }}>
+              <Activity size={13} color={G} />
+              <span style={{ fontSize: '11.5px', fontWeight: '700', color: G, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                Now Available Nationwide
+              </span>
+            </div>
+
+            <h2 style={{
+              fontSize: '44px', fontWeight: '800', color: 'white',
+              margin: '0 0 20px', letterSpacing: '-0.03em',
+              fontFamily: 'var(--font-display)', position: 'relative', zIndex: 1,
+            }} className="cta-title">
               Ready to Access Justice?
             </h2>
-            <p style={{ fontSize: '18px', color: 'rgba(255,255,255,0.8)', margin: '0 0 40px', maxWidth: '600px', lineHeight: '1.6', position: 'relative', zIndex: 1 }}>
-              Join Pakistan's first district-specific lawyer matching platform. Province-level jurisdictions and real-time judicial analysis powered by AI.
+            <p style={{
+              fontSize: '17px', color: 'rgba(255,255,255,0.65)',
+              margin: '0 0 44px', maxWidth: '560px', lineHeight: '1.7',
+              position: 'relative', zIndex: 1, letterSpacing: '-0.01em',
+            }} className="cta-copy">
+              Pakistan&apos;s first district-specific lawyer matching platform. Province-level jurisdictions and real-time judicial analysis.
             </p>
-            <div className="home-cta-buttons" style={{ display: 'flex', gap: '20px', position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'flex', gap: '14px', position: 'relative', zIndex: 1 }} className="cta-buttons">
               <Link href="/register?role=citizen" style={{
                 display: 'inline-flex', alignItems: 'center', gap: '10px',
-                padding: '16px 32px', background: '#ffffff', borderRadius: '12px',
-                fontSize: '16px', fontWeight: '700', color: '#01411C', textDecoration: 'none',
-                boxShadow: '0 10px 25px rgba(0,0,0,0.2)', transition: 'transform 0.2s'
+                padding: '15px 32px', background: `linear-gradient(135deg, ${G} 0%, #E8C84A 100%)`,
+                borderRadius: '12px', fontSize: '15px', fontWeight: '700', color: N,
+                boxShadow: `0 8px 28px rgba(212,175,55,0.40)`,
+                letterSpacing: '-0.01em',
               }}>
-                <FileText size={20} />
+                <FileText size={18} />
                 File a Case Now
               </Link>
               <Link href="/login" style={{
                 display: 'inline-flex', alignItems: 'center', gap: '10px',
-                padding: '16px 32px', background: 'rgba(255,255,255,0.1)', borderRadius: '12px',
-                fontSize: '16px', fontWeight: '700', color: '#ffffff', textDecoration: 'none',
-                border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(10px)'
+                padding: '15px 32px', background: 'rgba(255,255,255,0.08)',
+                borderRadius: '12px', fontSize: '15px', fontWeight: '600', color: 'white',
+                border: '1.5px solid rgba(255,255,255,0.18)',
+                backdropFilter: 'blur(8px)',
+                letterSpacing: '-0.01em',
               }}>
                 Sign In Portal
               </Link>
@@ -244,79 +379,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="home-footer" style={{ background: '#f8fafc', borderTop: '1px solid var(--border)', padding: '60px 24px 32px', marginTop: 'auto' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          <div className="home-footer-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '48px', marginBottom: '48px' }}>
+      {/* ── Footer ── */}
+      <footer style={{ background: BG, borderTop: `1px solid ${BR}`, padding: '60px 28px 32px' }}>
+        <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '48px', marginBottom: '44px' }} className="footer-grid">
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
-                <div style={{ 
-                  width: '32px', height: '32px', overflow: 'hidden', borderRadius: '6px',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                  border: '1.5px solid var(--pak-green)'
-                }}>
-                  <img 
-                    src="/QanoonBridge.jpeg" 
-                    alt="QanoonBridge Logo" 
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
-                  />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '11px', marginBottom: '18px' }}>
+                <div style={{ width: '32px', height: '32px', borderRadius: '8px', overflow: 'hidden', border: `2px solid ${T}`, flexShrink: 0 }}>
+                  <img src="/QanoonBridge.jpeg" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
-                <span style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', fontFamily: 'var(--font-display)' }}>QanoonBridge</span>
+                <span style={{ fontSize: '16px', fontWeight: '800', color: N, letterSpacing: '-0.03em', fontFamily: 'var(--font-display)' }}>QanoonBridge</span>
               </div>
-              <p style={{ fontSize: '14px', color: '#64748b', maxWidth: '300px', lineHeight: '1.7', margin: 0 }}>
-                The official digital gateway for legal empowerment in Pakistan. Bridging citizens and the legal system with unmatched integrity and precision.
+              <p style={{ fontSize: '13.5px', color: '#64748b', maxWidth: '280px', lineHeight: '1.72', margin: 0 }}>
+                The official digital gateway for legal empowerment in Pakistan. Bridging citizens and the legal system.
               </p>
             </div>
-            <div>
-              <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 20px' }}>
-                Platform
-              </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {['Sign In', 'Register', 'Cases', 'Lawyer Directory'].map(label => (
-                  <Link key={label} href="/" style={{ fontSize: '14px', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s' }}>
-                    {label}
-                  </Link>
-                ))}
+            {[
+              { heading: 'Platform', links: [{ label: 'Sign In', href: '/login' }, { label: 'Register', href: '/register' }, { label: 'Cases', href: '/' }, { label: 'Lawyers', href: '/' }] },
+              { heading: 'Company', links: [{ label: 'About', href: '/' }, { label: 'Contact', href: '/contact' }, { label: 'Careers', href: '/' }, { label: 'Press', href: '/' }] },
+              { heading: 'Legal', links: [{ label: 'Privacy Policy', href: '/privacy-policy' }, { label: 'Terms', href: '/' }, { label: 'Copyright', href: '/copyright' }] },
+            ].map(({ heading, links }) => (
+              <div key={heading}>
+                <h4 style={{ fontSize: '11px', fontWeight: '700', color: N, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 18px' }}>{heading}</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {links.map(({ label, href }) => (
+                    <Link key={label} href={href} style={{ fontSize: '13.5px', color: '#64748b', letterSpacing: '-0.005em', transition: 'color 0.15s' }}
+                      onMouseEnter={e => (e.currentTarget.style.color = T)}
+                      onMouseLeave={e => (e.currentTarget.style.color = '#64748b')}
+                    >{label}</Link>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div>
-              <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 20px' }}>
-                Company
-              </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {['About Us', 'Contact', 'Careers', 'Press'].map(label => (
-                  <Link key={label} href={label === 'Contact' ? '/contact' : '/'} style={{ fontSize: '14px', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s' }}>
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-            <div>
-              <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#0f172a', textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 20px' }}>
-                Legal
-              </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {[
-                  { label: 'Privacy Policy', href: '/privacy-policy' },
-                  { label: 'Terms of Service', href: '/terms' },
-                  { label: 'Copyright', href: '/copyright' },
-                ].map(({ label, href }) => (
-                  <Link key={href} href={href} style={{ fontSize: '14px', color: '#64748b', textDecoration: 'none', transition: 'color 0.2s' }}>
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </div>
+            ))}
           </div>
-          <div className="home-footer-bottom" style={{ borderTop: '1px solid var(--border)', paddingTop: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '13px', color: '#94a3b8' }}>
-              © 2026 QanoonBridge Pakistan. All Rights Reserved.
-            </span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
-              <span style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '500' }}>
-                All Systems Operational
-              </span>
+          <div style={{ borderTop: `1px solid ${BR}`, paddingTop: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} className="footer-bottom">
+            <span style={{ fontSize: '12.5px', color: '#94a3b8' }}>© 2026 QanoonBridge Pakistan. All Rights Reserved.</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 6px rgba(16,185,129,0.6)' }} />
+              <span style={{ fontSize: '12.5px', color: '#94a3b8', fontWeight: '500' }}>All Systems Operational</span>
             </div>
           </div>
         </div>
@@ -324,224 +424,31 @@ export default function Home() {
 
       <style jsx>{`
         @media (max-width: 1024px) {
-          .home-nav-shell {
-            padding: 0 16px !important;
-          }
-
-          .home-hero {
-            padding: 80px 16px 60px !important;
-          }
-
-          .home-hero-grid {
-            grid-template-columns: 1fr !important;
-            gap: 40px !important;
-          }
-
-          .home-activity-card {
-            max-width: 680px;
-          }
-
-          .home-stats-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            gap: 20px !important;
-          }
-
-          .home-feature-grid {
-            grid-template-columns: 1fr !important;
-          }
-
-          .home-footer-grid {
-            grid-template-columns: 1fr 1fr !important;
-            gap: 32px !important;
-          }
+          .hero-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
+          .stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .features-grid { grid-template-columns: 1fr !important; }
+          .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 32px !important; }
+          .stat-item { border-right: none !important; border-bottom: 1px solid var(--border); }
         }
-
         @media (max-width: 768px) {
-          .home-nav-shell {
-            height: auto !important;
-            min-height: 64px;
-            padding-top: 12px !important;
-            padding-bottom: 12px !important;
-            gap: 12px;
-            flex-wrap: wrap;
-          }
-
-          .home-brand span {
-            font-size: 16px !important;
-          }
-
-          .home-nav-actions {
-            width: 100%;
-            justify-content: flex-end;
-            gap: 10px;
-            flex-wrap: wrap;
-          }
-
-          .home-nav-actions a {
-            min-width: 0;
-          }
-
-          .home-nav-actions a:first-child {
-            display: none;
-          }
-
-          .home-hero {
-            padding: 64px 16px 48px !important;
-          }
-
-          .home-hero-title {
-            font-size: 38px !important;
-            line-height: 1.15 !important;
-          }
-
-          .home-hero-copy {
-            font-size: 16px !important;
-            line-height: 1.6 !important;
-            margin-bottom: 28px !important;
-          }
-
-          .home-cta-row,
-          .home-cta-buttons {
-            flex-direction: column !important;
-            align-items: stretch !important;
-          }
-
-          .home-cta-row a,
-          .home-cta-buttons a {
-            width: 100%;
-            justify-content: center;
-          }
-
-          .home-cta-row a,
-          .home-cta-buttons a,
-          .home-nav-actions a {
-            padding-left: 16px !important;
-            padding-right: 16px !important;
-          }
-
-          .home-trust-row {
-            flex-direction: column !important;
-            gap: 14px !important;
-          }
-
-          .home-activity-card {
-            padding: 20px !important;
-          }
-
-          .home-floating-card {
-            position: static !important;
-            margin-top: 16px;
-            width: 100%;
-          }
-
-          .home-stats {
-            padding: 48px 16px !important;
-          }
-
-          .home-stats-grid {
-            grid-template-columns: 1fr !important;
-          }
-
-          .home-features {
-            padding: 72px 16px !important;
-          }
-
-          .home-cta {
-            padding: 64px 16px !important;
-          }
-
-          .home-cta-panel {
-            padding: 32px 20px !important;
-            border-radius: 20px !important;
-          }
-
-          .home-cta-panel h2 {
-            font-size: 28px !important;
-            line-height: 1.2 !important;
-          }
-
-          .home-activity-item {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 12px !important;
-            padding: 14px !important;
-          }
-
-          .home-activity-item > div:first-child {
-            width: 36px !important;
-            height: 36px !important;
-          }
-
-          .home-feature-grid > div,
-          .home-stats-grid > div {
-            padding-left: 16px !important;
-            padding-right: 16px !important;
-          }
-
-          .home-footer {
-            padding: 48px 16px 24px !important;
-          }
-
-          .home-footer-grid {
-            grid-template-columns: 1fr !important;
-            gap: 24px !important;
-          }
-
-          .home-footer-bottom {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 12px !important;
-          }
+          .hero-title { font-size: 40px !important; }
+          .hero-copy { font-size: 15px !important; }
+          .hero-cta { flex-direction: column !important; }
+          .hero-cta a { justify-content: center; }
+          .trust-row { gap: 16px !important; }
+          .floating-badge { display: none !important; }
+          .stats-grid { grid-template-columns: 1fr 1fr !important; }
+          .cta-panel { padding: 40px 24px !important; }
+          .cta-title { font-size: 28px !important; }
+          .cta-copy { font-size: 15px !important; }
+          .cta-buttons { flex-direction: column !important; align-items: stretch !important; }
+          .cta-buttons a { justify-content: center; }
+          .footer-grid { grid-template-columns: 1fr !important; gap: 24px !important; }
+          .footer-bottom { flex-direction: column !important; gap: 10px !important; align-items: flex-start !important; }
         }
-
         @media (max-width: 480px) {
-          .home-nav-shell {
-            padding-left: 12px !important;
-            padding-right: 12px !important;
-          }
-
-          .home-hero-title {
-            font-size: 32px !important;
-          }
-
-          .home-nav-actions {
-            justify-content: stretch;
-          }
-
-          .home-nav-actions a {
-            flex: 1 1 auto;
-            text-align: center;
-          }
-
-          .home-hero {
-            padding: 56px 12px 40px !important;
-          }
-
-          .home-stats,
-          .home-features,
-          .home-cta,
-          .home-footer {
-            padding-left: 12px !important;
-            padding-right: 12px !important;
-          }
-
-          .home-cta-panel {
-            padding: 28px 16px !important;
-          }
-
-          .home-cta-panel h2 {
-            font-size: 24px !important;
-          }
-
-          .home-activity-card,
-          .home-cta-panel {
-            border-radius: 18px !important;
-          }
-
-          .home-stats-grid > div,
-          .home-feature-grid > div {
-            padding: 18px 16px !important;
-          }
+          .hero-title { font-size: 32px !important; }
+          .stats-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </div>

@@ -4,24 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/components/ThemeProvider';
 import {
-  FileText,
-  Users,
-  Settings,
-  LogOut,
-  Menu,
-  X,
-  Shield,
-  Scale,
-  LayoutDashboard,
-  MapPin,
-  Globe,
-  Landmark,
-  User,
-  Bell,
-  BarChart3,
-  Database,
-  ClipboardList,
+  FileText, Users, Settings, LogOut, Menu, X, Shield, Scale,
+  LayoutDashboard, MapPin, Globe, Landmark, User, Bell,
+  BarChart3, Database, ClipboardList, Sun, Moon,
 } from 'lucide-react';
 
 interface SidebarLinkProps {
@@ -89,45 +76,46 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const { dark, toggle } = useTheme();
   const urlRole = pathname.split('/')[2] || 'citizen';
   const roleKey = urlRole === 'super-admin' ? 'super_admin' : urlRole;
   const currentMenu = menuItems[roleKey as keyof typeof menuItems] || menuItems.citizen;
   const roleLabel = roleLabels[roleKey] || 'Portal';
 
   const SidebarContent = () => (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#0A1A10' }}>
       {/* Logo */}
-      <div style={{ padding: '20px 16px 16px', borderBottom: '1px solid #e5e7eb', marginBottom: '8px' }}>
+      <div style={{ padding: '20px 16px 16px', borderBottom: '1px solid rgba(255,255,255,0.07)', marginBottom: '4px' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}>
-          <div style={{ 
-            width: '36px', height: '36px', overflow: 'hidden', borderRadius: '6px',
+          <div style={{
+            width: '34px', height: '34px', overflow: 'hidden', borderRadius: '8px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-            border: '1.5px solid #01411C'
+            border: '1.5px solid rgba(255,255,255,0.15)'
           }}>
-            <img 
-              src="/QanoonBridge.jpeg" 
-              alt="QanoonBridge Logo" 
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+            <img
+              src="/QanoonBridge.jpeg"
+              alt="QanoonBridge Logo"
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>
-          <span style={{ fontSize: '15px', fontWeight: '800', color: '#01411C', letterSpacing: '-0.02em', textTransform: 'uppercase' }}>
+          <span style={{ fontSize: '14px', fontWeight: '800', color: 'white', letterSpacing: '-0.02em', fontFamily: 'var(--font-display)' }}>
             QanoonBridge
           </span>
         </Link>
       </div>
 
       {/* Role Label */}
-      <div style={{ padding: '8px 16px 12px' }}>
-        <span style={{ 
-          fontSize: '10px', fontWeight: '600', color: '#6b7280', 
-          textTransform: 'uppercase', letterSpacing: '0.08em'
+      <div style={{ padding: '12px 16px 8px' }}>
+        <span style={{
+          fontSize: '10px', fontWeight: '700', color: 'rgba(255,255,255,0.3)',
+          textTransform: 'uppercase', letterSpacing: '0.1em'
         }}>
           {roleLabel}
         </span>
       </div>
 
       {/* Navigation */}
-      <nav style={{ flex: 1, padding: '0 8px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+      <nav style={{ flex: 1, padding: '4px 8px', display: 'flex', flexDirection: 'column', gap: '1px' }}>
         {currentMenu.map((item) => (
           <SidebarLink
             key={item.href}
@@ -139,16 +127,17 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
       </nav>
 
       {/* Bottom Section */}
-      <div style={{ padding: '12px 8px', borderTop: '1px solid #e5e7eb', marginTop: '8px' }}>
+      <div style={{ padding: '12px 8px', borderTop: '1px solid rgba(255,255,255,0.07)', marginTop: '8px' }}>
         {user && (
-          <div style={{ 
+          <div style={{
             padding: '10px 12px', marginBottom: '4px',
-            background: '#f9fafb', borderRadius: '6px'
+            background: 'rgba(255,255,255,0.06)', borderRadius: '8px',
+            border: '1px solid rgba(255,255,255,0.08)',
           }}>
-            <p style={{ fontSize: '13px', fontWeight: '600', color: '#111827', margin: '0 0 2px' }}>
+            <p style={{ fontSize: '13px', fontWeight: '600', color: 'rgba(255,255,255,0.9)', margin: '0 0 2px', letterSpacing: '-0.01em' }}>
               {user.full_name}
             </p>
-            <p style={{ fontSize: '11px', color: '#6b7280', margin: 0 }}>
+            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', margin: 0, textTransform: 'capitalize' }}>
               {user.role.replace('_', ' ')}
             </p>
           </div>
@@ -157,18 +146,18 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
           onClick={logout}
           style={{
             display: 'flex', alignItems: 'center', gap: '10px',
-            width: '100%', padding: '8px 12px', borderRadius: '6px',
+            width: '100%', padding: '8px 12px', borderRadius: '8px',
             background: 'none', border: 'none', cursor: 'pointer',
-            fontSize: '13px', fontWeight: '500', color: '#6b7280',
-            transition: 'all 0.15s'
+            fontSize: '13px', fontWeight: '500', color: 'rgba(255,255,255,0.4)',
+            transition: 'all 0.15s', fontFamily: 'var(--font-sans)'
           }}
           onMouseEnter={e => {
-            (e.currentTarget as HTMLElement).style.background = '#fef2f2';
-            (e.currentTarget as HTMLElement).style.color = '#dc2626';
+            (e.currentTarget as HTMLElement).style.background = 'rgba(220,38,38,0.12)';
+            (e.currentTarget as HTMLElement).style.color = '#f87171';
           }}
           onMouseLeave={e => {
             (e.currentTarget as HTMLElement).style.background = 'none';
-            (e.currentTarget as HTMLElement).style.color = '#6b7280';
+            (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.4)';
           }}
         >
           <LogOut size={15} />
@@ -179,10 +168,10 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f9fafb', display: 'flex' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex' }}>
       {/* Desktop Sidebar */}
       <aside style={{
-        width: '220px', background: '#ffffff', borderRight: '1px solid #e5e7eb',
+        width: '220px', background: '#0A1A10', borderRight: '1px solid rgba(255,255,255,0.06)',
         flexShrink: 0, position: 'fixed', top: 0, left: 0, bottom: 0,
         display: 'none', zIndex: 40
       }} className="lg-sidebar">
@@ -193,21 +182,16 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
       {isSidebarOpen && (
         <>
           <div
-            style={{
-              position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 50
-            }}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 50 }}
             onClick={() => setIsSidebarOpen(false)}
           />
           <aside style={{
             position: 'fixed', top: 0, left: 0, bottom: 0, width: '220px',
-            background: '#ffffff', zIndex: 60, borderRight: '1px solid #e5e7eb', overflowY: 'auto'
+            background: '#0A1A10', zIndex: 60, borderRight: '1px solid rgba(255,255,255,0.06)', overflowY: 'auto'
           }}>
             <button
               onClick={() => setIsSidebarOpen(false)}
-              style={{
-                position: 'absolute', top: '16px', right: '16px',
-                background: 'none', border: 'none', cursor: 'pointer', color: '#6b7280'
-              }}
+              style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.4)' }}
             >
               <X size={18} />
             </button>
@@ -223,7 +207,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         {/* Top Header */}
         <header style={{
           position: 'sticky', top: 0, zIndex: 30,
-          background: '#ffffff', borderBottom: '1px solid #e5e7eb',
+          background: 'var(--surface)', borderBottom: '1px solid var(--border)',
           padding: '12px 16px', minHeight: '56px',
           display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: '10px'
         }}>
@@ -231,50 +215,59 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
             <button
               className="mobile-menu-btn"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#374151', display: 'none', flexShrink: 0 }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)', display: 'none', flexShrink: 0 }}
               onClick={() => setIsSidebarOpen(true)}
             >
               <Menu size={20} />
             </button>
             {/* Breadcrumb */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '13px', color: '#6b7280' }}>QanoonBridge</span>
-              <span style={{ color: '#d1d5db' }}>/</span>
-              <span style={{ fontSize: '13px', fontWeight: '500', color: '#111827', textTransform: 'capitalize' }}>
+              <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>QanoonBridge</span>
+              <span style={{ color: 'var(--border)' }}>/</span>
+              <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-primary)', textTransform: 'capitalize' }}>
                 {urlRole.replace('-', ' ')}
               </span>
             </div>
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', alignSelf: 'flex-end' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', alignSelf: 'flex-end' }}>
+            {/* Dark mode toggle */}
+            <button
+              onClick={toggle}
+              className="theme-toggle"
+              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {dark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+
             <button style={{
               position: 'relative', background: 'none', border: 'none',
-              cursor: 'pointer', color: '#6b7280', padding: '6px'
+              cursor: 'pointer', color: 'var(--text-secondary)', padding: '6px'
             }}>
               <Bell size={18} />
               <span style={{
                 position: 'absolute', top: '4px', right: '4px',
-                width: '7px', height: '7px', background: '#dc2626',
-                borderRadius: '50%', border: '1.5px solid white'
+                width: '7px', height: '7px', background: '#E11D48',
+                borderRadius: '50%', border: '1.5px solid var(--surface)'
               }} />
             </button>
             
             {user && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                 <div style={{
-                  width: '30px', height: '30px', background: '#01411C',
-                  borderRadius: '6px', display: 'flex', alignItems: 'center',
+                  width: '30px', height: '30px', background: 'var(--primary)',
+                  borderRadius: 'var(--radius-sm)', display: 'flex', alignItems: 'center',
                   justifyContent: 'center', fontSize: '12px', fontWeight: '600',
                   color: 'white', flexShrink: 0
                 }}>
                   {user.full_name?.charAt(0) || 'U'}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '600', color: '#111827', lineHeight: 1.2 }}>
+                  <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-primary)', lineHeight: 1.2 }}>
                     {user.full_name}
                   </span>
-                  <span style={{ fontSize: '11px', color: '#6b7280', lineHeight: 1.2 }}>
+                  <span style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.2 }}>
                     {user.role.replace('_', ' ')}
                   </span>
                 </div>
