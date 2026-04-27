@@ -41,7 +41,7 @@ export default function Home() {
             </span>
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Link href="/login" style={{
+            <Link href="/login" className="nav-sign-in" style={{
               fontSize: '13.5px', fontWeight: '600', color: N,
               padding: '9px 20px', borderRadius: '9px',
               border: `1.5px solid ${BR}`, background: 'white',
@@ -50,7 +50,7 @@ export default function Home() {
             }}>
               Sign In
             </Link>
-            <Link href="/register" style={{
+            <Link href="/register" className="nav-get-started" style={{
               fontSize: '13.5px', fontWeight: '700', color: 'white',
               padding: '9px 20px', borderRadius: '9px',
               background: `linear-gradient(135deg, ${T} 0%, #0D9488 100%)`,
@@ -386,7 +386,7 @@ export default function Home() {
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '48px', marginBottom: '56px' }} className="footer-grid">
 
             {/* Brand col */}
-            <div>
+            <div className="footer-col">
               <div style={{ display: 'flex', alignItems: 'center', gap: '11px', marginBottom: '20px' }}>
                 <div style={{ width: '36px', height: '36px', borderRadius: '9px', overflow: 'hidden', border: `2px solid ${T}`, flexShrink: 0, boxShadow: `0 0 0 3px rgba(15,118,110,0.2)` }}>
                   <img src="/QanoonBridge.jpeg" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -409,9 +409,9 @@ export default function Home() {
               { heading: 'Company', links: [{ label: 'About', href: '/' }, { label: 'Contact', href: '/contact' }, { label: 'Careers', href: '/' }, { label: 'Press', href: '/' }] },
               { heading: 'Legal', links: [{ label: 'Privacy Policy', href: '/privacy-policy' }, { label: 'Terms', href: '/' }, { label: 'Copyright', href: '/copyright' }] },
             ].map(({ heading, links }) => (
-              <div key={heading}>
-                <h4 style={{ fontSize: '10.5px', fontWeight: '700', color: G, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 20px' }}>{heading}</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '13px' }}>
+              <div key={heading} className="footer-col">
+                <h4 style={{ fontSize: '10.5px', fontWeight: '700', color: G, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 16px' }}>{heading}</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '13px' }} className="footer-links">
                   {links.map(({ label, href }) => (
                     <Link key={label} href={href}
                       style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.45)', letterSpacing: '-0.005em', transition: 'color 0.15s' }}
@@ -447,45 +447,62 @@ export default function Home() {
 
         /* ── Mobile ── */
         @media (max-width: 768px) {
-          /* Nav */
-          nav > div        { padding: 0 16px !important; height: 60px !important; }
+          /* Nav — small buttons */
+          nav > div        { padding: 0 14px !important; height: 58px !important; }
           .nav-contact     { display: none !important; }
+          .nav-sign-in     { 
+            padding: 6px 12px !important; 
+            font-size: 12px !important; 
+            border-radius: 7px !important;
+          }
+          .nav-get-started { 
+            padding: 6px 12px !important; 
+            font-size: 12px !important; 
+            border-radius: 7px !important;
+          }
 
           /* Hero */
-          section:nth-child(2) { padding: 56px 16px 48px !important; }
-          .hero-title      { font-size: 36px !important; line-height: 1.1 !important; }
-          .hero-copy       { font-size: 15px !important; margin-bottom: 28px !important; }
-          .hero-cta        { flex-direction: column !important; align-items: flex-start !important; }
-          .hero-cta a      { width: auto !important; justify-content: flex-start !important; }
-          .trust-row       { gap: 14px !important; flex-wrap: wrap !important; }
+          section:nth-child(2) { padding: 48px 16px 40px !important; }
+          .hero-title      { font-size: 34px !important; line-height: 1.1 !important; }
+          .hero-copy       { font-size: 14.5px !important; margin-bottom: 24px !important; }
+          .hero-cta        { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; }
+          .hero-cta a      { width: auto !important; }
+          .trust-row       { gap: 12px !important; flex-wrap: wrap !important; margin-top: 28px !important; padding-top: 20px !important; }
           .floating-badge  { display: none !important; }
 
           /* Stats */
           .stats-grid      { grid-template-columns: 1fr 1fr !important; }
-          .stat-item       { padding: 24px 16px !important; }
+          .stat-item       { padding: 20px 14px !important; }
 
           /* Features */
-          .features-grid   { grid-template-columns: 1fr !important; }
+          .features-grid   { grid-template-columns: 1fr !important; gap: 14px !important; }
 
           /* CTA */
-          .cta-panel       { padding: 36px 20px !important; border-radius: 18px !important; }
-          .cta-title       { font-size: 26px !important; }
-          .cta-copy        { font-size: 14px !important; margin-bottom: 28px !important; }
-          .cta-buttons     { flex-direction: column !important; align-items: flex-start !important; width: auto !important; }
-          .cta-buttons a   { justify-content: center !important; width: auto !important; }
+          .cta-panel       { padding: 32px 18px !important; border-radius: 16px !important; }
+          .cta-title       { font-size: 24px !important; line-height: 1.2 !important; }
+          .cta-copy        { font-size: 14px !important; margin-bottom: 24px !important; }
+          .cta-buttons     { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; }
+          .cta-buttons a   { font-size: 14px !important; padding: 12px 22px !important; }
 
           /* Footer */
-          .footer-grid     { grid-template-columns: 1fr !important; gap: 32px !important; }
+          .footer-grid     { grid-template-columns: 1fr !important; gap: 0 !important; }
+          .footer-col      { padding: 20px 0 !important; border-bottom: 1px solid rgba(255,255,255,0.07) !important; }
+          .footer-col:last-child { border-bottom: none !important; }
+          .footer-links    { flex-direction: row !important; flex-wrap: wrap !important; gap: 10px 20px !important; }
           .footer-bottom   { flex-direction: column !important; gap: 12px !important; align-items: flex-start !important; }
-          footer           { padding: 48px 16px 0 !important; }
+          footer           { padding: 40px 20px 0 !important; }
         }
 
         /* ── Small Mobile ── */
         @media (max-width: 480px) {
           nav > div        { padding: 0 12px !important; }
-          .hero-title      { font-size: 30px !important; }
+          .nav-sign-in     { padding: 5px 10px !important; font-size: 11.5px !important; }
+          .nav-get-started { padding: 5px 10px !important; font-size: 11.5px !important; }
+          .hero-title      { font-size: 28px !important; }
           .stats-grid      { grid-template-columns: 1fr 1fr !important; }
-          section:nth-child(2) { padding: 44px 12px 36px !important; }
+          section:nth-child(2) { padding: 40px 12px 32px !important; }
+          .cta-panel       { padding: 28px 14px !important; }
+          .cta-title       { font-size: 22px !important; }
         }
       `}</style>
     </div>
