@@ -108,7 +108,7 @@ function RegisterContent() {
       {/* Header */}
       <header style={{
         background: 'var(--surface)', borderBottom: '1px solid var(--border)',
-        padding: '0 24px', height: '56px', display: 'flex',
+        padding: '0 20px', height: '56px', display: 'flex',
         alignItems: 'center', justifyContent: 'space-between',
         boxShadow: 'var(--shadow-xs)'
       }}>
@@ -156,7 +156,7 @@ function RegisterContent() {
                 </p>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }} className="reg-role-grid">
                 {[
                   {
                     type: 'citizen' as const,
@@ -274,7 +274,7 @@ function RegisterContent() {
               </div>
 
               {/* Form Card */}
-              <div className="crm-card" style={{ padding: '28px' }}>
+              <div className="crm-card reg-card" style={{ padding: '28px' }}>
                 <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
                   {/* Personal Information */}
@@ -287,34 +287,11 @@ function RegisterContent() {
                     }}>
                       Personal Information
                     </h3>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                      <FieldInput
-                        label="Full Name"
-                        placeholder="As per CNIC"
-                        error={errors.full_name?.message}
-                        {...register('full_name')}
-                      />
-                      <FieldInput
-                        label="Email Address"
-                        placeholder="name@example.com"
-                        type="email"
-                        error={errors.email?.message}
-                        {...register('email')}
-                      />
-                      <FieldInput
-                        label="Mobile Number"
-                        placeholder="+92 300 0000000"
-                        type="tel"
-                        error={errors.phone?.message}
-                        {...register('phone')}
-                      />
-                      <FieldInput
-                        label="Password"
-                        placeholder="Min. 6 characters"
-                        type="password"
-                        error={errors.password?.message}
-                        {...register('password')}
-                      />
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }} className="reg-grid-2">
+                      <FieldInput label="Full Name" placeholder="As per CNIC" error={errors.full_name?.message} {...register('full_name')} />
+                      <FieldInput label="Email Address" placeholder="name@example.com" type="email" error={errors.email?.message} {...register('email')} />
+                      <FieldInput label="Mobile Number" placeholder="+92 300 0000000" type="tel" error={errors.phone?.message} {...register('phone')} />
+                      <FieldInput label="Password" placeholder="Min. 6 characters" type="password" error={errors.password?.message} {...register('password')} />
                     </div>
                   </div>
 
@@ -329,26 +306,10 @@ function RegisterContent() {
                         }}>
                           Professional Credentials
                         </h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                          <FieldInput
-                            label="Bar License Number"
-                            placeholder="e.g. PBC-12345"
-                            error={errors.bar_license_no?.message}
-                            {...register('bar_license_no')}
-                          />
-                          <FieldInput
-                            label="Primary Specialization"
-                            placeholder="e.g. Criminal Law"
-                            error={errors.specialization?.message}
-                            {...register('specialization')}
-                          />
-                          <FieldInput
-                            label="Years in Practice"
-                            placeholder="e.g. 5"
-                            type="number"
-                            error={errors.experience_years?.message as string}
-                            {...register('experience_years')}
-                          />
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }} className="reg-grid-2">
+                          <FieldInput label="Bar License Number" placeholder="e.g. PBC-12345" error={errors.bar_license_no?.message} {...register('bar_license_no')} />
+                          <FieldInput label="Primary Specialization" placeholder="e.g. Criminal Law" error={errors.specialization?.message} {...register('specialization')} />
+                          <FieldInput label="Years in Practice" placeholder="e.g. 5" type="number" error={errors.experience_years?.message as string} {...register('experience_years')} />
                         </div>
                       </div>
 
@@ -360,22 +321,10 @@ function RegisterContent() {
                         }}>
                           Service Jurisdiction
                         </h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
-                          <FieldInput
-                            label="City"
-                            placeholder="e.g. Lahore"
-                            {...register('service_city')}
-                          />
-                          <FieldInput
-                            label="District"
-                            placeholder="e.g. Lahore"
-                            {...register('service_district')}
-                          />
-                          <FieldInput
-                            label="Province"
-                            placeholder="e.g. Punjab"
-                            {...register('service_province')}
-                          />
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }} className="reg-grid-3">
+                          <FieldInput label="City" placeholder="e.g. Lahore" {...register('service_city')} />
+                          <FieldInput label="District" placeholder="e.g. Lahore" {...register('service_district')} />
+                          <FieldInput label="Province" placeholder="e.g. Punjab" {...register('service_province')} />
                         </div>
                       </div>
                     </>
@@ -415,6 +364,19 @@ export default function RegisterPage() {
       </div>
     }>
       <RegisterContent />
+      <style jsx global>{`
+        @media (max-width: 640px) {
+          .reg-grid-2   { grid-template-columns: 1fr !important; }
+          .reg-grid-3   { grid-template-columns: 1fr !important; }
+          .reg-role-grid { grid-template-columns: 1fr !important; }
+          .reg-card     { padding: 20px 16px !important; }
+          .reg-header   { padding: 0 12px !important; }
+          .reg-body     { padding: 20px 12px !important; }
+        }
+        @media (max-width: 768px) {
+          .reg-header-link { display: none !important; }
+        }
+      `}</style>
     </Suspense>
   );
 }

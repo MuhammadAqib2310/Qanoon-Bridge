@@ -41,9 +41,6 @@ export default function Home() {
             </span>
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Link href="/contact" style={{ fontSize: '13.5px', fontWeight: '500', color: '#475569', padding: '8px 16px', borderRadius: '8px' }}>
-              Contact
-            </Link>
             <Link href="/login" style={{
               fontSize: '13.5px', fontWeight: '600', color: N,
               padding: '9px 20px', borderRadius: '9px',
@@ -380,75 +377,115 @@ export default function Home() {
       </section>
 
       {/* ── Footer ── */}
-      <footer style={{ background: BG, borderTop: `1px solid ${BR}`, padding: '60px 28px 32px' }}>
+      <footer style={{ background: N, padding: '64px 28px 0' }}>
         <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '48px', marginBottom: '44px' }} className="footer-grid">
+
+          {/* Top divider line */}
+          <div style={{ height: '1px', background: 'linear-gradient(90deg, transparent, rgba(212,175,55,0.4), transparent)', marginBottom: '56px' }} />
+
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '48px', marginBottom: '56px' }} className="footer-grid">
+
+            {/* Brand col */}
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '11px', marginBottom: '18px' }}>
-                <div style={{ width: '32px', height: '32px', borderRadius: '8px', overflow: 'hidden', border: `2px solid ${T}`, flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '11px', marginBottom: '20px' }}>
+                <div style={{ width: '36px', height: '36px', borderRadius: '9px', overflow: 'hidden', border: `2px solid ${T}`, flexShrink: 0, boxShadow: `0 0 0 3px rgba(15,118,110,0.2)` }}>
                   <img src="/QanoonBridge.jpeg" alt="Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
-                <span style={{ fontSize: '16px', fontWeight: '800', color: N, letterSpacing: '-0.03em', fontFamily: 'var(--font-display)' }}>QanoonBridge</span>
+                <span style={{ fontSize: '17px', fontWeight: '800', color: 'white', letterSpacing: '-0.03em', fontFamily: 'var(--font-display)' }}>QanoonBridge</span>
               </div>
-              <p style={{ fontSize: '13.5px', color: '#64748b', maxWidth: '280px', lineHeight: '1.72', margin: 0 }}>
+              <p style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.45)', maxWidth: '260px', lineHeight: '1.75', margin: '0 0 28px' }}>
                 The official digital gateway for legal empowerment in Pakistan. Bridging citizens and the legal system.
               </p>
+              {/* Social / status pill */}
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '6px 14px', borderRadius: '99px', background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)' }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 6px rgba(16,185,129,0.7)' }} />
+                <span style={{ fontSize: '11.5px', color: '#34d399', fontWeight: '600' }}>All Systems Operational</span>
+              </div>
             </div>
+
+            {/* Link cols */}
             {[
               { heading: 'Platform', links: [{ label: 'Sign In', href: '/login' }, { label: 'Register', href: '/register' }, { label: 'Cases', href: '/' }, { label: 'Lawyers', href: '/' }] },
               { heading: 'Company', links: [{ label: 'About', href: '/' }, { label: 'Contact', href: '/contact' }, { label: 'Careers', href: '/' }, { label: 'Press', href: '/' }] },
               { heading: 'Legal', links: [{ label: 'Privacy Policy', href: '/privacy-policy' }, { label: 'Terms', href: '/' }, { label: 'Copyright', href: '/copyright' }] },
             ].map(({ heading, links }) => (
               <div key={heading}>
-                <h4 style={{ fontSize: '11px', fontWeight: '700', color: N, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 18px' }}>{heading}</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                <h4 style={{ fontSize: '10.5px', fontWeight: '700', color: G, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 20px' }}>{heading}</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '13px' }}>
                   {links.map(({ label, href }) => (
-                    <Link key={label} href={href} style={{ fontSize: '13.5px', color: '#64748b', letterSpacing: '-0.005em', transition: 'color 0.15s' }}
-                      onMouseEnter={e => (e.currentTarget.style.color = T)}
-                      onMouseLeave={e => (e.currentTarget.style.color = '#64748b')}
+                    <Link key={label} href={href}
+                      style={{ fontSize: '13.5px', color: 'rgba(255,255,255,0.45)', letterSpacing: '-0.005em', transition: 'color 0.15s' }}
+                      onMouseEnter={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.9)')}
+                      onMouseLeave={e => (e.currentTarget.style.color = 'rgba(255,255,255,0.45)')}
                     >{label}</Link>
                   ))}
                 </div>
               </div>
             ))}
           </div>
-          <div style={{ borderTop: `1px solid ${BR}`, paddingTop: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} className="footer-bottom">
-            <span style={{ fontSize: '12.5px', color: '#94a3b8' }}>© 2026 QanoonBridge Pakistan. All Rights Reserved.</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981', display: 'inline-block', boxShadow: '0 0 6px rgba(16,185,129,0.6)' }} />
-              <span style={{ fontSize: '12.5px', color: '#94a3b8', fontWeight: '500' }}>All Systems Operational</span>
+
+          {/* Bottom bar */}
+          <div style={{ borderTop: '1px solid rgba(255,255,255,0.07)', padding: '24px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }} className="footer-bottom">
+            <span style={{ fontSize: '12.5px', color: 'rgba(255,255,255,0.25)' }}>© 2026 QanoonBridge Pakistan. All Rights Reserved.</span>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '5px 12px', borderRadius: '99px', background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.2)' }}>
+              <Shield size={11} color={G} />
+              <span style={{ fontSize: '11.5px', color: G, fontWeight: '600' }}>Secure Legal Platform</span>
             </div>
           </div>
         </div>
       </footer>
 
       <style jsx>{`
+        /* ── Tablet ── */
         @media (max-width: 1024px) {
-          .hero-grid { grid-template-columns: 1fr !important; gap: 40px !important; }
-          .stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
-          .features-grid { grid-template-columns: 1fr !important; }
-          .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 32px !important; }
-          .stat-item { border-right: none !important; border-bottom: 1px solid var(--border); }
+          .hero-grid       { grid-template-columns: 1fr !important; gap: 36px !important; }
+          .stats-grid      { grid-template-columns: repeat(2, 1fr) !important; }
+          .features-grid   { grid-template-columns: 1fr 1fr !important; gap: 16px !important; }
+          .footer-grid     { grid-template-columns: 1fr 1fr !important; gap: 32px !important; }
+          .stat-item       { border-right: none !important; border-bottom: 1px solid #E2E8F0; }
         }
+
+        /* ── Mobile ── */
         @media (max-width: 768px) {
-          .hero-title { font-size: 40px !important; }
-          .hero-copy { font-size: 15px !important; }
-          .hero-cta { flex-direction: column !important; }
-          .hero-cta a { justify-content: center; }
-          .trust-row { gap: 16px !important; }
-          .floating-badge { display: none !important; }
-          .stats-grid { grid-template-columns: 1fr 1fr !important; }
-          .cta-panel { padding: 40px 24px !important; }
-          .cta-title { font-size: 28px !important; }
-          .cta-copy { font-size: 15px !important; }
-          .cta-buttons { flex-direction: column !important; align-items: stretch !important; }
-          .cta-buttons a { justify-content: center; }
-          .footer-grid { grid-template-columns: 1fr !important; gap: 24px !important; }
-          .footer-bottom { flex-direction: column !important; gap: 10px !important; align-items: flex-start !important; }
+          /* Nav */
+          nav > div        { padding: 0 16px !important; height: 60px !important; }
+          .nav-contact     { display: none !important; }
+
+          /* Hero */
+          section:nth-child(2) { padding: 56px 16px 48px !important; }
+          .hero-title      { font-size: 36px !important; line-height: 1.1 !important; }
+          .hero-copy       { font-size: 15px !important; margin-bottom: 28px !important; }
+          .hero-cta        { flex-direction: column !important; align-items: flex-start !important; }
+          .hero-cta a      { width: auto !important; justify-content: flex-start !important; }
+          .trust-row       { gap: 14px !important; flex-wrap: wrap !important; }
+          .floating-badge  { display: none !important; }
+
+          /* Stats */
+          .stats-grid      { grid-template-columns: 1fr 1fr !important; }
+          .stat-item       { padding: 24px 16px !important; }
+
+          /* Features */
+          .features-grid   { grid-template-columns: 1fr !important; }
+
+          /* CTA */
+          .cta-panel       { padding: 36px 20px !important; border-radius: 18px !important; }
+          .cta-title       { font-size: 26px !important; }
+          .cta-copy        { font-size: 14px !important; margin-bottom: 28px !important; }
+          .cta-buttons     { flex-direction: column !important; align-items: flex-start !important; width: auto !important; }
+          .cta-buttons a   { justify-content: center !important; width: auto !important; }
+
+          /* Footer */
+          .footer-grid     { grid-template-columns: 1fr !important; gap: 32px !important; }
+          .footer-bottom   { flex-direction: column !important; gap: 12px !important; align-items: flex-start !important; }
+          footer           { padding: 48px 16px 0 !important; }
         }
+
+        /* ── Small Mobile ── */
         @media (max-width: 480px) {
-          .hero-title { font-size: 32px !important; }
-          .stats-grid { grid-template-columns: 1fr !important; }
+          nav > div        { padding: 0 12px !important; }
+          .hero-title      { font-size: 30px !important; }
+          .stats-grid      { grid-template-columns: 1fr 1fr !important; }
+          section:nth-child(2) { padding: 44px 12px 36px !important; }
         }
       `}</style>
     </div>

@@ -264,10 +264,10 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
                   {user.full_name?.charAt(0) || 'U'}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-primary)', lineHeight: 1.2 }}>
+                  <span className="user-name-text" style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-primary)', lineHeight: 1.2 }}>
                     {user.full_name}
                   </span>
-                  <span style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.2 }}>
+                  <span className="user-name-text" style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.2 }}>
                     {user.role.replace('_', ' ')}
                   </span>
                 </div>
@@ -284,12 +284,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
       <style>{`
         @media (min-width: 1024px) {
-          .lg-sidebar {
-            display: block !important;
-          }
-          .main-content {
-            margin-left: 220px;
-          }
+          .lg-sidebar { display: block !important; }
+          .main-content { margin-left: 220px; }
           header {
             padding: 0 24px !important;
             height: 56px !important;
@@ -298,17 +294,16 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
             align-items: center !important;
             justify-content: space-between !important;
           }
-          main {
-            padding: 24px !important;
-          }
+          main { padding: 24px !important; }
         }
         @media (max-width: 1023px) {
-          .mobile-menu-btn {
-            display: block !important;
-          }
-          .main-content {
-            margin-left: 0 !important;
-          }
+          .mobile-menu-btn { display: block !important; }
+          .main-content { margin-left: 0 !important; }
+        }
+        @media (max-width: 640px) {
+          header { padding: 10px 12px !important; min-height: 52px !important; }
+          main { padding: 12px !important; }
+          .user-name-text { display: none !important; }
         }
       `}</style>
     </div>
