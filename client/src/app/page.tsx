@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Scale, Users, MapPin, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, Activity, Zap, Star } from 'lucide-react';
+import { Scale, Users, MapPin, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, Activity, Zap, Star, Sun, Moon } from 'lucide-react';
+import { useTheme } from '@/components/ThemeProvider';
 
 /* ── Premium Legal Brand Palette ──────────────────────────────
    Navy:   #0F172A   Teal:  #0F766E   Gold:  #D4AF37
@@ -16,6 +17,7 @@ const BR = '#E2E8F0';     // light gray border
 const NL = '#1E293B';     // navy light
 
 export default function Home() {
+  const { dark, toggle } = useTheme();
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-sans)', background: BG }}>
 
@@ -50,6 +52,19 @@ export default function Home() {
             }}>
               Sign In
             </Link>
+            <button
+              onClick={toggle}
+              style={{
+                width: '36px', height: '36px', borderRadius: '9px',
+                border: `1.5px solid ${BR}`, background: 'white',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                cursor: 'pointer', color: N, flexShrink: 0,
+                boxShadow: '0 1px 4px rgba(15,23,42,0.08)',
+              }}
+              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {dark ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
             <Link href="/register" className="nav-get-started" style={{
               fontSize: '13.5px', fontWeight: '700', color: 'white',
               padding: '9px 20px', borderRadius: '9px',

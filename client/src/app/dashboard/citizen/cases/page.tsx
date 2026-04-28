@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { FileText, Plus, Search, Filter, ChevronRight, Upload, X, Clock, CheckCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import CaseTimeline from '@/components/CaseTimeline';
 
 export default function CitizenCases() {
   const [isUploading, setIsUploading] = useState(false);
@@ -209,6 +210,19 @@ export default function CitizenCases() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Case Progress Tracker */}
+      {cases.length > 0 && (
+        <div className="crm-card" style={{ padding: '20px', marginBottom: '24px' }}>
+          <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
+            Case Progress Tracker
+          </h3>
+          <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '20px' }}>
+            {cases[0].id} — {cases[0].title}
+          </p>
+          <CaseTimeline status={cases[0].status} />
         </div>
       )}
 

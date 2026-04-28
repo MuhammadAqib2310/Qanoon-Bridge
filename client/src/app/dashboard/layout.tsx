@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/components/ThemeProvider';
+import LegalChatbot from '@/components/LegalChatbot';
 import {
   FileText, Users, Settings, LogOut, Menu, X, Shield, Scale,
   LayoutDashboard, MapPin, Globe, Landmark, User, Bell,
   BarChart3, Database, ClipboardList, Sun, Moon,
+  Search, Calendar,
 } from 'lucide-react';
 
 interface SidebarLinkProps {
@@ -72,6 +74,20 @@ const roleLabels: Record<string, string> = {
   super_admin: 'Super Administrator',
 };
 
+const sampleNotifications = [
+  { id: 1, title: 'Case #QB-10256 Updated', time: '2h ago', read: false, icon: 'file' as const },
+  { id: 2, title: 'Lawyer Assigned to your case', time: '5h ago', read: false, icon: 'user' as const },
+  { id: 3, title: 'Hearing scheduled for Apr 2', time: '1d ago', read: true, icon: 'calendar' as const },
+];
+
+const mockSearchResults = [
+  { type: 'case', label: 'QB-10293 — Property Dispute', href: '/dashboard/citizen/cases' },
+  { type: 'case', label: 'QB-10256 — Consumer Rights', href: '/dashboard/citizen/cases' },
+  { type: 'lawyer', label: 'Adv. Sabir Ahmed — Criminal Law', href: '/dashboard/citizen/find' },
+  { type: 'lawyer', label: 'Adv. Faiza Noor — Family Law', href: '/dashboard/citizen/find' },
+  { type: 'case', label: 'QB-10112 — Tenant/Landlord Conflict', href: '/dashboard/citizen/cases' },
+];
+
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const pathname = usePathname();
@@ -81,6 +97,56 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const roleKey = urlRole === 'super-admin' ? 'super_admin' : urlRole;
   const currentMenu = menuItems[roleKey as keyof typeof menuItems] || menuItems.citizen;
   const roleLabel = roleLabels[roleKey] || 'Portal';
+
+  // Notification dropdown state
+  const [showNotifDropdown, setShowNotifDropdown] = useState(false);
+  const [notifCount] = useState(3);
+  const [notifications, setNotifications] = useState(sampleNotifications);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  // Search state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  // Close notification dropdown on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setShowNotifDropdown(false);
+      }
+    }
+    if (showNotifDropdown) {
+      document.addEventListener('mousedown', handleClick);
+    }
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showNotifDropdown]);
+
+  // Close search dropdown on outside click
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setShowSearch(false);
+        setSearchQuery('');
+      }
+    }
+    if (showSearch) {
+      document.addEventListener('mousedown', handleClick);
+    }
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showSearch]);
+
+  const filteredResults = searchQuery.trim().length > 0
+    ? mockSearchResults.filter(r =>
+        r.label.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : [];
+
+  const markAllRead = () => {
+    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+  };
+
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   const SidebarContent = () => (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#0A1A10' }}>
@@ -212,67 +278,235 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
           display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: '10px'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-            <button
-              className="mobile-menu-btn"
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)', display: 'none', flexShrink: 0 }}
-              onClick={() => setIsSidebarOpen(true)}
-            >
-              <Menu size={20} />
-            </button>
-            {/* Breadcrumb */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>QanoonBridge</span>
-              <span style={{ color: 'var(--border)' }}>/</span>
-              <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-primary)', textTransform: 'capitalize' }}>
-                {urlRole.replace('-', ' ')}
-              </span>
-            </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', alignSelf: 'flex-end' }}>
-            {/* Dark mode toggle */}
-            <button
-              onClick={toggle}
-              className="theme-toggle"
-              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {dark ? <Sun size={16} /> : <Moon size={16} />}
-            </button>
-
-            <button style={{
-              position: 'relative', background: 'none', border: 'none',
-              cursor: 'pointer', color: 'var(--text-secondary)', padding: '6px'
-            }}>
-              <Bell size={18} />
-              <span style={{
-                position: 'absolute', top: '4px', right: '4px',
-                width: '7px', height: '7px', background: '#E11D48',
-                borderRadius: '50%', border: '1.5px solid var(--surface)'
-              }} />
-            </button>
-            
-            {user && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                <div style={{
-                  width: '30px', height: '30px', background: 'var(--primary)',
-                  borderRadius: 'var(--radius-sm)', display: 'flex', alignItems: 'center',
-                  justifyContent: 'center', fontSize: '12px', fontWeight: '600',
-                  color: 'white', flexShrink: 0
-                }}>
-                  {user.full_name?.charAt(0) || 'U'}
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span className="user-name-text" style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-primary)', lineHeight: 1.2 }}>
-                    {user.full_name}
-                  </span>
-                  <span className="user-name-text" style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.2 }}>
-                    {user.role.replace('_', ' ')}
-                  </span>
-                </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+              <button
+                className="mobile-menu-btn"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)', display: 'none', flexShrink: 0 }}
+                onClick={() => setIsSidebarOpen(true)}
+              >
+                <Menu size={20} />
+              </button>
+              {/* Breadcrumb */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>QanoonBridge</span>
+                <span style={{ color: 'var(--border)' }}>/</span>
+                <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-primary)', textTransform: 'capitalize' }}>
+                  {urlRole.replace('-', ' ')}
+                </span>
               </div>
-            )}
+
+              {/* Global Search — desktop only */}
+              <div ref={searchRef} className="header-search" style={{ position: 'relative', marginLeft: '8px' }}>
+                {showSearch ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ position: 'relative' }}>
+                      <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af', pointerEvents: 'none' }} />
+                      <input
+                        autoFocus
+                        type="text"
+                        value={searchQuery}
+                        onChange={e => setSearchQuery(e.target.value)}
+                        placeholder="Search cases, lawyers..."
+                        style={{
+                          width: '240px', padding: '7px 10px 7px 32px',
+                          borderRadius: '8px', border: '1.5px solid #0F766E',
+                          fontSize: '13px', outline: 'none', fontFamily: 'inherit',
+                          background: 'var(--surface)', color: 'var(--text-primary)',
+                        }}
+                      />
+                    </div>
+                    <button
+                      onClick={() => { setShowSearch(false); setSearchQuery(''); }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: '4px' }}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setShowSearch(true)}
+                    style={{
+                      background: 'none', border: '1px solid var(--border)',
+                      borderRadius: '8px', cursor: 'pointer',
+                      color: 'var(--text-secondary)', padding: '6px 10px',
+                      display: 'flex', alignItems: 'center', gap: '6px',
+                      fontSize: '12px',
+                    }}
+                  >
+                    <Search size={14} />
+                    <span>Search</span>
+                  </button>
+                )}
+
+                {/* Search Results Dropdown */}
+                {showSearch && filteredResults.length > 0 && (
+                  <div style={{
+                    position: 'absolute', top: 'calc(100% + 6px)', left: 0,
+                    width: '300px', background: 'var(--surface)',
+                    border: '1px solid var(--border)', borderRadius: '10px',
+                    boxShadow: '0 8px 32px rgba(0,0,0,0.12)', zIndex: 100,
+                    overflow: 'hidden',
+                  }}>
+                    {['case', 'lawyer'].map(type => {
+                      const group = filteredResults.filter(r => r.type === type);
+                      if (group.length === 0) return null;
+                      return (
+                        <div key={type}>
+                          <div style={{ padding: '8px 12px 4px', fontSize: '10px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                            {type === 'case' ? 'Cases' : 'Lawyers'}
+                          </div>
+                          {group.map((r, i) => (
+                            <Link
+                              key={i}
+                              href={r.href}
+                              onClick={() => { setShowSearch(false); setSearchQuery(''); }}
+                              style={{
+                                display: 'flex', alignItems: 'center', gap: '10px',
+                                padding: '9px 12px', textDecoration: 'none',
+                                color: 'var(--text-primary)', fontSize: '13px',
+                                transition: 'background 0.15s',
+                              }}
+                              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(15,118,110,0.06)')}
+                              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
+                            >
+                              {type === 'case' ? <FileText size={13} color="#0F766E" /> : <User size={13} color="#0F766E" />}
+                              {r.label}
+                            </Link>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+              {/* Dark mode toggle */}
+              <button
+                onClick={toggle}
+                className="theme-toggle"
+                title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              >
+                {dark ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
+
+              {/* Notification Bell */}
+              <div ref={notifRef} style={{ position: 'relative' }}>
+                <button
+                  onClick={() => setShowNotifDropdown(prev => !prev)}
+                  style={{
+                    position: 'relative', background: 'none', border: 'none',
+                    cursor: 'pointer', color: 'var(--text-secondary)', padding: '6px',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <Bell size={18} />
+                  {unreadCount > 0 && (
+                    <span style={{
+                      position: 'absolute', top: '2px', right: '2px',
+                      minWidth: '16px', height: '16px',
+                      background: '#E11D48', borderRadius: '99px',
+                      border: '1.5px solid var(--surface)',
+                      fontSize: '9px', fontWeight: '700', color: 'white',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      padding: '0 3px',
+                    }}>
+                      {unreadCount}
+                    </span>
+                  )}
+                </button>
+
+                {/* Notification Dropdown */}
+                {showNotifDropdown && (
+                  <div style={{
+                    position: 'absolute', top: 'calc(100% + 8px)', right: 0,
+                    width: '320px', background: 'white',
+                    border: '1px solid #e5e7eb', borderRadius: '12px',
+                    boxShadow: '0 12px 40px rgba(0,0,0,0.14)', zIndex: 100,
+                    overflow: 'hidden',
+                  }}>
+                    <div style={{ padding: '14px 16px 10px', borderBottom: '1px solid #f3f4f6', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '13px', fontWeight: '700', color: '#111827' }}>Notifications</span>
+                      {unreadCount > 0 && (
+                        <span style={{ fontSize: '11px', background: '#fef2f2', color: '#E11D48', padding: '2px 8px', borderRadius: '99px', fontWeight: '600' }}>
+                          {unreadCount} new
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                      {notifications.map(n => (
+                        <div key={n.id} style={{
+                          display: 'flex', alignItems: 'flex-start', gap: '12px',
+                          padding: '12px 16px',
+                          background: n.read ? 'transparent' : 'rgba(15,118,110,0.04)',
+                          borderBottom: '1px solid #f9fafb',
+                          transition: 'background 0.15s',
+                          cursor: 'pointer',
+                        }}
+                          onMouseEnter={e => (e.currentTarget.style.background = '#f9fafb')}
+                          onMouseLeave={e => (e.currentTarget.style.background = n.read ? 'transparent' : 'rgba(15,118,110,0.04)')}
+                        >
+                          <div style={{
+                            width: '32px', height: '32px', borderRadius: '8px', flexShrink: 0,
+                            background: n.read ? '#f3f4f6' : 'rgba(15,118,110,0.1)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          }}>
+                            {n.icon === 'file' && <FileText size={14} color={n.read ? '#9ca3af' : '#0F766E'} />}
+                            {n.icon === 'user' && <User size={14} color={n.read ? '#9ca3af' : '#0F766E'} />}
+                            {n.icon === 'calendar' && <Calendar size={14} color={n.read ? '#9ca3af' : '#0F766E'} />}
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <p style={{ margin: '0 0 2px', fontSize: '12.5px', fontWeight: n.read ? '500' : '600', color: '#111827' }}>{n.title}</p>
+                            <p style={{ margin: 0, fontSize: '11px', color: '#9ca3af' }}>{n.time}</p>
+                          </div>
+                          {!n.read && (
+                            <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#0F766E', flexShrink: 0, marginTop: '4px' }} />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ padding: '10px 16px', borderTop: '1px solid #f3f4f6' }}>
+                      <button
+                        onClick={markAllRead}
+                        style={{
+                          width: '100%', padding: '8px', borderRadius: '8px',
+                          background: 'none', border: '1px solid #e5e7eb',
+                          cursor: 'pointer', fontSize: '12px', fontWeight: '600',
+                          color: '#0F766E', fontFamily: 'inherit',
+                          transition: 'background 0.15s',
+                        }}
+                        onMouseEnter={e => (e.currentTarget.style.background = 'rgba(15,118,110,0.06)')}
+                        onMouseLeave={e => (e.currentTarget.style.background = 'none')}
+                      >
+                        Mark all read
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {user && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                  <div style={{
+                    width: '30px', height: '30px', background: 'var(--primary)',
+                    borderRadius: 'var(--radius-sm)', display: 'flex', alignItems: 'center',
+                    justifyContent: 'center', fontSize: '12px', fontWeight: '600',
+                    color: 'white', flexShrink: 0
+                  }}>
+                    {user.full_name?.charAt(0) || 'U'}
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span className="user-name-text" style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-primary)', lineHeight: 1.2 }}>
+                      {user.full_name}
+                    </span>
+                    <span className="user-name-text" style={{ fontSize: '11px', color: 'var(--text-secondary)', lineHeight: 1.2 }}>
+                      {user.role.replace('_', ' ')}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
@@ -280,6 +514,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
         <main style={{ flex: 1, padding: '16px', maxWidth: '1400px', width: '100%', margin: '0' }}>
           {children}
         </main>
+        <LegalChatbot />
       </div>
 
       <style>{`
@@ -295,10 +530,12 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
             justify-content: space-between !important;
           }
           main { padding: 24px !important; }
+          .header-search { display: flex !important; }
         }
         @media (max-width: 1023px) {
           .mobile-menu-btn { display: block !important; }
           .main-content { margin-left: 0 !important; }
+          .header-search { display: none !important; }
         }
         @media (max-width: 640px) {
           header { padding: 10px 12px !important; min-height: 52px !important; }

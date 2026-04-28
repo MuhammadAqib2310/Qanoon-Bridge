@@ -11,6 +11,10 @@ import {
   Clock,
   MapPin
 } from 'lucide-react';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, Legend,
+} from 'recharts';
 
 export default function AdminAnalytics() {
   const monthlyData = [
@@ -22,10 +26,8 @@ export default function AdminAnalytics() {
     { month: 'Mar', filings: 620, resolved: 480 },
   ];
 
-  const maxValue = Math.max(...monthlyData.map(d => Math.max(d.filings, d.resolved)));
-
   const topCategories = [
-    { name: 'Property Disputes', count: 342, pct: 28, color: '#01411C' },
+    { name: 'Property Disputes', count: 342, pct: 28, color: '#0F766E' },
     { name: 'Consumer Rights', count: 218, pct: 18, color: '#059669' },
     { name: 'Cyber Fraud', count: 189, pct: 15, color: '#0d9488' },
     { name: 'Labor Rights', count: 156, pct: 13, color: '#06b6d4' },
@@ -72,14 +74,14 @@ export default function AdminAnalytics() {
           <div key={kpi.label} className="stat-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>{kpi.label}</span>
-              <div style={{ width: '28px', height: '28px', background: '#f0faf4', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <kpi.icon size={14} color="#01411C" />
+              <div style={{ width: '28px', height: '28px', background: 'rgba(15,118,110,0.08)', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <kpi.icon size={14} color="#0F766E" />
               </div>
             </div>
             <p style={{ fontSize: '24px', fontWeight: '700', color: '#111827', margin: '0 0 4px' }}>{kpi.value}</p>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              {kpi.up ? <ArrowUpRight size={12} color="#01411C" /> : <ArrowDownRight size={12} color="#dc2626" />}
-              <span style={{ fontSize: '11px', fontWeight: '600', color: kpi.up ? '#01411C' : '#dc2626' }}>{kpi.change}</span>
+              {kpi.up ? <ArrowUpRight size={12} color="#0F766E" /> : <ArrowDownRight size={12} color="#dc2626" />}
+              <span style={{ fontSize: '11px', fontWeight: '600', color: kpi.up ? '#0F766E' : '#dc2626' }}>{kpi.change}</span>
               <span style={{ fontSize: '11px', color: '#9ca3af' }}>vs last period</span>
             </div>
           </div>
@@ -96,53 +98,50 @@ export default function AdminAnalytics() {
             </div>
             <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <div style={{ width: '10px', height: '10px', background: '#01411C', borderRadius: '2px' }} />
+                <div style={{ width: '10px', height: '10px', background: '#0F766E', borderRadius: '2px' }} />
                 <span style={{ fontSize: '11px', color: '#6b7280' }}>Filings</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <div style={{ width: '10px', height: '10px', background: '#dcf5e7', borderRadius: '2px', border: '1px solid #01411C' }} />
+                <div style={{ width: '10px', height: '10px', background: '#99F6E4', borderRadius: '2px', border: '1px solid #0F766E' }} />
                 <span style={{ fontSize: '11px', color: '#6b7280' }}>Resolved</span>
               </div>
             </div>
           </div>
-          {/* Bar Chart */}
-          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '16px', height: '180px', paddingBottom: '24px', borderBottom: '1px solid #f3f4f6' }}>
-            {monthlyData.map((d) => (
-              <div key={d.month} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                <div style={{ display: 'flex', gap: '3px', alignItems: 'flex-end', width: '100%', justifyContent: 'center' }}>
-                  <div style={{ 
-                    width: '16px', background: '#01411C', borderRadius: '3px 3px 0 0',
-                    height: `${(d.filings / maxValue) * 150}px`, 
-                    transition: 'height 0.3s'
-                  }} />
-                  <div style={{ 
-                    width: '16px', background: '#dcf5e7', border: '1px solid #01411C', borderRadius: '3px 3px 0 0',
-                    height: `${(d.resolved / maxValue) * 150}px`,
-                    transition: 'height 0.3s'
-                  }} />
-                </div>
-                <span style={{ fontSize: '11px', color: '#6b7280', fontWeight: '500' }}>{d.month}</span>
-              </div>
-            ))}
-          </div>
+          {/* Recharts Bar Chart */}
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart data={monthlyData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+              <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+              <YAxis tick={{ fontSize: 12 }} />
+              <Tooltip />
+              <Bar dataKey="filings" fill="#0F766E" radius={[4, 4, 0, 0]} name="Filings" />
+              <Bar dataKey="resolved" fill="#99F6E4" radius={[4, 4, 0, 0]} name="Resolved" />
+            </BarChart>
+          </ResponsiveContainer>
         </div>
 
         {/* Category Breakdown */}
         <div className="crm-card" style={{ padding: '20px' }}>
           <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#111827', marginBottom: '20px' }}>Case Categories</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {topCategories.map((cat) => (
-              <div key={cat.name}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '12px', color: '#374151', fontWeight: '500' }}>{cat.name}</span>
-                  <span style={{ fontSize: '12px', fontWeight: '700', color: '#111827' }}>{cat.count}</span>
-                </div>
-                <div style={{ width: '100%', height: '4px', background: '#f3f4f6', borderRadius: '2px' }}>
-                  <div style={{ width: `${cat.pct}%`, height: '100%', background: cat.color, borderRadius: '2px', transition: 'width 0.3s' }} />
-                </div>
-              </div>
-            ))}
-          </div>
+          <ResponsiveContainer width="100%" height={220}>
+            <PieChart>
+              <Pie
+                data={topCategories}
+                dataKey="count"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={80}
+                label={({ pct }: { pct: number }) => `${pct}%`}
+              >
+                {topCategories.map((entry, index) => (
+                  <Cell key={index} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
         </div>
       </div>
 
@@ -179,16 +178,16 @@ export default function AdminAnalytics() {
                   <td>{d.resolved}</td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '13px', fontWeight: '700', color: '#01411C' }}>{d.rate}</span>
+                      <span style={{ fontSize: '13px', fontWeight: '700', color: '#0F766E' }}>{d.rate}</span>
                       <div style={{ width: '60px', height: '4px', background: '#f3f4f6', borderRadius: '2px' }}>
-                        <div style={{ width: d.rate, height: '100%', background: '#01411C', borderRadius: '2px' }} />
+                        <div style={{ width: d.rate, height: '100%', background: '#0F766E', borderRadius: '2px' }} />
                       </div>
                     </div>
                   </td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       {d.trend === 'up' ? (
-                        <><ArrowUpRight size={13} color="#01411C" /><span style={{ fontSize: '12px', fontWeight: '600', color: '#01411C' }}>Improving</span></>
+                        <><ArrowUpRight size={13} color="#0F766E" /><span style={{ fontSize: '12px', fontWeight: '600', color: '#0F766E' }}>Improving</span></>
                       ) : (
                         <><ArrowDownRight size={13} color="#dc2626" /><span style={{ fontSize: '12px', fontWeight: '600', color: '#dc2626' }}>Declining</span></>
                       )}
