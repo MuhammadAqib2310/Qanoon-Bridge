@@ -1,15 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { 
-  Bell, 
-  Check, 
-  CheckCheck, 
-  FileText, 
-  Scale, 
-  UserCheck, 
-  Shield, 
-  Clock, 
+import {
+  Bell,
+  Check,
+  CheckCheck,
+  FileText,
+  Scale,
+  UserCheck,
+  Shield,
+  Clock,
   ChevronRight,
   Trash2,
   Settings
@@ -29,7 +29,7 @@ interface Notification {
 }
 
 const typeConfig: Record<NotificationType, { icon: React.ElementType; color: string; bg: string }> = {
-  case_update: { icon: FileText, color: '#01411C', bg: '#f0faf4' },
+  case_update: { icon: FileText, color: '#0F766E', bg: 'rgba(15,118,110,0.08)' },
   lawyer_assigned: { icon: UserCheck, color: '#1e40af', bg: '#eff6ff' },
   hearing: { icon: Scale, color: '#854d0e', bg: '#fefce8' },
   system: { icon: Shield, color: '#6b7280', bg: '#f9fafb' },
@@ -48,8 +48,8 @@ export default function CitizenNotifications() {
 
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
 
-  const filteredNotifications = filter === 'unread' 
-    ? notifications.filter(n => !n.read) 
+  const filteredNotifications = filter === 'unread'
+    ? notifications.filter(n => !n.read)
     : notifications;
 
   const unreadCount = notifications.filter(n => !n.read).length;
@@ -101,15 +101,15 @@ export default function CitizenNotifications() {
             style={{
               padding: '6px 16px', borderRadius: '6px', fontSize: '13px', fontWeight: '500',
               border: '1px solid',
-              background: filter === tab.key ? '#01411C' : 'white',
+              background: filter === tab.key ? '#0F766E' : 'white',
               color: filter === tab.key ? 'white' : '#374151',
-              borderColor: filter === tab.key ? '#01411C' : '#e5e7eb',
+              borderColor: filter === tab.key ? '#0F766E' : '#e5e7eb',
               cursor: 'pointer', transition: 'all 0.15s',
               display: 'flex', alignItems: 'center', gap: '6px'
             }}
           >
             {tab.label}
-            <span style={{ 
+            <span style={{
               padding: '0 6px', borderRadius: '10px', fontSize: '11px', fontWeight: '700',
               background: filter === tab.key ? 'rgba(255,255,255,0.2)' : '#f3f4f6',
               color: filter === tab.key ? 'white' : '#6b7280'
@@ -126,10 +126,10 @@ export default function CitizenNotifications() {
           const config = typeConfig[notification.type];
           const Icon = config.icon;
           return (
-            <div 
+            <div
               key={notification.id}
-              style={{ 
-                padding: '16px 20px', 
+              style={{
+                padding: '16px 20px',
                 borderBottom: idx < filteredNotifications.length - 1 ? '1px solid #f3f4f6' : 'none',
                 display: 'flex', gap: '14px', alignItems: 'flex-start',
                 background: notification.read ? 'white' : '#fafffe',
@@ -141,7 +141,7 @@ export default function CitizenNotifications() {
               onMouseLeave={e => e.currentTarget.style.background = notification.read ? 'white' : '#fafffe'}
             >
               {/* Icon */}
-              <div style={{ 
+              <div style={{
                 width: '36px', height: '36px', background: config.bg, borderRadius: '8px',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
               }}>
@@ -152,13 +152,13 @@ export default function CitizenNotifications() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                   {!notification.read && (
-                    <div style={{ width: '6px', height: '6px', background: '#01411C', borderRadius: '50%', flexShrink: 0 }} />
+                    <div style={{ width: '6px', height: '6px', background: '#0F766E', borderRadius: '50%', flexShrink: 0 }} />
                   )}
                   <h4 style={{ fontSize: '13px', fontWeight: notification.read ? '500' : '700', color: '#111827', margin: 0 }}>
                     {notification.title}
                   </h4>
                   {notification.caseId && (
-                    <span style={{ fontSize: '11px', fontFamily: 'monospace', fontWeight: '600', color: '#01411C', padding: '1px 6px', background: '#f0faf4', borderRadius: '3px' }}>
+                    <span style={{ fontSize: '11px', fontFamily: 'monospace', fontWeight: '600', color: '#0F766E', padding: '1px 6px', background: 'rgba(15,118,110,0.08)', borderRadius: '3px', border: '1px solid rgba(15,118,110,0.2)' }}>
                       {notification.caseId}
                     </span>
                   )}
@@ -175,15 +175,15 @@ export default function CitizenNotifications() {
               {/* Actions */}
               <div style={{ display: 'flex', gap: '4px', flexShrink: 0 }}>
                 {!notification.read && (
-                  <button 
+                  <button
                     onClick={(e) => { e.stopPropagation(); markAsRead(notification.id); }}
-                    style={{ background: 'none', border: 'none', color: '#01411C', cursor: 'pointer', padding: '4px' }}
+                    style={{ background: 'none', border: 'none', color: '#0F766E', cursor: 'pointer', padding: '4px' }}
                     title="Mark as read"
                   >
                     <Check size={14} />
                   </button>
                 )}
-                <button 
+                <button
                   onClick={(e) => { e.stopPropagation(); deleteNotification(notification.id); }}
                   style={{ background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer', padding: '4px' }}
                   title="Dismiss"
@@ -197,7 +197,7 @@ export default function CitizenNotifications() {
           <div style={{ padding: '60px 20px', textAlign: 'center' }}>
             <Bell size={32} color="#d1d5db" style={{ marginBottom: '12px' }} />
             <p style={{ fontSize: '14px', fontWeight: '600', color: '#6b7280', margin: '0 0 4px' }}>No notifications</p>
-            <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>You're all caught up!</p>
+            <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>You&apos;re all caught up!</p>
           </div>
         )}
       </div>

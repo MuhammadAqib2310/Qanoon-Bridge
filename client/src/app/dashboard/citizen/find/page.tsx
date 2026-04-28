@@ -23,17 +23,17 @@ export default function FindLawyers() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '12px' }}>
           <div style={{ position: 'relative' }}>
             <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-            <input 
-              type="text" 
-              placeholder="Search by name or specialty..." 
+            <input
+              type="text"
+              placeholder="Search by name or specialty..."
               style={{ width: '100%', padding: '12px 12px 12px 40px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '14px', background: '#ffffff', color: '#0f172a' }}
             />
           </div>
           <div style={{ position: 'relative' }}>
             <MapPin size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
-            <input 
-              type="text" 
-              placeholder="Location (e.g. Lahore)..." 
+            <input
+              type="text"
+              placeholder="Location (e.g. Lahore)..."
               style={{ width: '100%', padding: '12px 12px 12px 40px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '14px', background: '#ffffff', color: '#0f172a' }}
             />
           </div>
@@ -45,12 +45,12 @@ export default function FindLawyers() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
         {lawyers.map((lawyer) => (
-          <div key={lawyer.id} className="crm-card" style={{ padding: '20px', transition: 'transform 0.2s', cursor: 'pointer' }} 
-               onMouseEnter={(e) => e.currentTarget.style.borderColor = '#01411C'}
+          <div key={lawyer.id} className="crm-card" style={{ padding: '20px', transition: 'transform 0.2s', cursor: 'pointer' }}
+               onMouseEnter={(e) => e.currentTarget.style.borderColor = '#0F766E'}
                onMouseLeave={(e) => e.currentTarget.style.borderColor = '#e5e7eb'}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '16px' }}>
               <div style={{ display: 'flex', gap: '16px' }}>
-                <div style={{ 
+                <div style={{
                   width: '56px', height: '56px', background: '#f3f4f6', borderRadius: '12px',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: '700'
                 }}>
@@ -59,9 +59,9 @@ export default function FindLawyers() {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
                     <h3 style={{ fontSize: '15px', fontWeight: '700', color: '#111827', margin: 0 }}>{lawyer.name}</h3>
-                    {lawyer.verified && <Shield size={14} color="#01411C" fill="#dcf5e7" />}
+                    {lawyer.verified && <Shield size={14} color="#0F766E" fill="rgba(15,118,110,0.15)" />}
                   </div>
-                  <p style={{ fontSize: '13px', color: '#01411C', fontWeight: '600', margin: 0 }}>{lawyer.specialty}</p>
+                  <p style={{ fontSize: '13px', color: '#0F766E', fontWeight: '600', margin: 0 }}>{lawyer.specialty}</p>
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
