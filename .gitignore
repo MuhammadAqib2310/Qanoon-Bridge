@@ -24,3 +24,11 @@ Thumbs.db
 
 # Coverage
 coverage/
+
+# Debug / temp scripts
+client/test-supabase.mjs
+client/fix-users.mjs
+server/create-test-users.js
+write_page.js
+FEATURE_1_SETUP.md
+UPGRADE_SUMMARY.md

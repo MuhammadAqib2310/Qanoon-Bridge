@@ -240,7 +240,7 @@ function FormBody({ errors, register, handleSubmit, onSubmit, showPassword, setS
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '7px' }}>
           <label style={{ fontSize: '13px', fontWeight: '600', color: '#0F172A' }}>Password</label>
-          <a href="#" style={{ fontSize: '12.5px', color: '#0F766E', fontWeight: '600' }}>Forgot password?</a>
+          <Link href="/forgot-password" style={{ fontSize: '12.5px', color: '#0F766E', fontWeight: '600', textDecoration: 'none' }}>Forgot password?</Link>
         </div>
         <div style={{ position: 'relative' }}>
           <div style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', pointerEvents: 'none' }}>

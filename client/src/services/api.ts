@@ -88,8 +88,66 @@ export const lawyerService = {
     api.patch(`/lawyers/${id}/verify`, { action }),
 };
 
+// ─── Lawyers (extended) ──────────────────────────────────────────────────────
+export const lawyerServiceExtended = {
+  ...lawyerService,
+  getMyCases: (lawyerId: string) =>
+    api.get<{ cases: Case[] }>(`/lawyers/${lawyerId}/cases`),
+  updateServiceAreas: (lawyerId: string, areas: { city: string; district?: string; province: string; is_primary?: boolean }[]) =>
+    api.post(`/lawyers/${lawyerId}/service-areas`, { areas }),
+};
+
 // ─── Analytics ───────────────────────────────────────────────────────────────
 export const analyticsService = {
-  getDashboard: () => api.get('/analytics/dashboard'),
-  getCases:     () => api.get('/analytics/cases'),
+  getDashboard: () => api.get<{ stats: {
+    total_cases: number; resolved_cases: number; pending_cases: number;
+    total_users: number; verified_lawyers: number; pending_lawyers: number;
+    resolution_rate: number;
+  } }>('/analytics/dashboard'),
+  getCases: () => api.get<{
+    by_status: { status: string; count: number }[];
+    by_category: { category: string; count: number }[];
+    by_priority: { priority: string; count: number }[];
+    monthly: { month: string; filings: number; resolved: number }[];
+  }>('/analytics/cases'),
+};
+
+// ─── Users ───────────────────────────────────────────────────────────────────
+export const userService = {
+  getAll: (params?: { role?: string; status?: string; page?: number; limit?: number }) =>
+    api.get<{ users: User[]; total: number }>('/users', { params }),
+  updateStatus: (id: string, is_active: boolean) =>
+    api.patch<{ user: User }>(`/users/${id}/status`, { is_active }),
+  updateProfile: (id: string, data: Partial<User>) =>
+    api.patch<{ user: User }>(`/users/${id}`, data),
+};
+
+// ─── Case Documents ──────────────────────────────────────────────────────────
+export const documentService = {
+  getByCase: (caseId: string) =>
+    api.get<{ documents: import('@/types').CaseDocument[] }>(`/cases/${caseId}/documents`),
+  upload: (caseId: string, formData: FormData) =>
+    api.post<{ document: import('@/types').CaseDocument }>(`/cases/${caseId}/documents`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+  delete: (caseId: string, documentId: string) =>
+    api.delete(`/cases/${caseId}/documents/${documentId}`),
+};
+
+// ─── Notifications ───────────────────────────────────────────────────────────
+export interface Notification {
+  id: string;
+  user_id: string;
+  title: string;
+  message: string;
+  type: string;
+  is_read: boolean;
+  link?: string;
+  created_at: string;
+}
+
+export const notificationService = {
+  getAll: () => api.get<{ notifications: Notification[] }>('/notifications'),
+  markRead: (id: string) => api.patch(`/notifications/${id}/read`, {}),
+  markAllRead: () => api.patch('/notifications/read-all', {}),
 };

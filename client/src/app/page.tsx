@@ -1,7 +1,8 @@
 'use client';
 
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { Scale, Users, MapPin, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, Activity, Zap, Star, Sun, Moon } from 'lucide-react';
+import { Scale, Users, MapPin, Shield, FileText, CheckCircle, ArrowRight, Globe, Landmark, Activity, Zap, Star, Sun, Moon, Send, X } from 'lucide-react';
 import { useTheme } from '@/components/ThemeProvider';
 
 /* ── Premium Legal Brand Palette ──────────────────────────────
@@ -16,8 +17,379 @@ const BG = '#F8FAFC';     // soft white bg
 const BR = '#E2E8F0';     // light gray border
 const NL = '#1E293B';     // navy light
 
+// ── useCounter hook ──────────────────────────────────────────
+function useCounter(target: number, duration: number, active: boolean): number {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    let start: number | null = null;
+    const step = (ts: number) => {
+      if (!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      setCount(Math.floor(progress * target));
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [target, duration, active]);
+  return count;
+}
+
+// ── useScrollReveal hook ─────────────────────────────────────
+function useScrollReveal() {
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.id = 'scroll-reveal-style';
+    style.textContent = `
+      [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 0.55s ease, transform 0.55s ease; }
+      [data-reveal].visible { opacity: 1; transform: translateY(0); }
+    `;
+    if (!document.getElementById('scroll-reveal-style')) {
+      document.head.appendChild(style);
+    }
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      }),
+      { threshold: 0.12 }
+    );
+    const els = document.querySelectorAll('[data-reveal]');
+    els.forEach(el => observer.observe(el));
+    return () => { observer.disconnect(); };
+  }, []);
+}
+
+// ── useTyping hook ───────────────────────────────────────────
+function useTyping(words: string[], typingSpeed = 90, deletingSpeed = 55, pauseMs = 1600): string {
+  const [displayed, setDisplayed] = useState('');
+  const [wordIdx, setWordIdx] = useState(0);
+  const [phase, setPhase] = useState<'typing' | 'pausing' | 'deleting'>('typing');
+  useEffect(() => {
+    const word = words[wordIdx];
+    if (phase === 'typing') {
+      if (displayed.length < word.length) {
+        const t = setTimeout(() => setDisplayed(word.slice(0, displayed.length + 1)), typingSpeed);
+        return () => clearTimeout(t);
+      } else {
+        const t = setTimeout(() => setPhase('pausing'), pauseMs);
+        return () => clearTimeout(t);
+      }
+    }
+    if (phase === 'pausing') {
+      const t = setTimeout(() => setPhase('deleting'), 200);
+      return () => clearTimeout(t);
+    }
+    if (phase === 'deleting') {
+      if (displayed.length > 0) {
+        const t = setTimeout(() => setDisplayed(displayed.slice(0, -1)), deletingSpeed);
+        return () => clearTimeout(t);
+      } else {
+        setWordIdx((wordIdx + 1) % words.length);
+        setPhase('typing');
+      }
+    }
+  }, [displayed, phase, wordIdx, words, typingSpeed, deletingSpeed, pauseMs]);
+  return displayed;
+}
+
+// ── Activity pool ────────────────────────────────────────────
+const ACTIVITY_POOL = [
+  { title: 'Case #4920 Assigned', sub: 'Lahore District Court', time: 'Just now', type: 'match' },
+  { title: 'Lawyer Verified', sub: 'Karachi — Criminal Law', time: '2m ago', type: 'verify' },
+  { title: 'Hearing Scheduled', sub: 'Case #4891 — Islamabad', time: '5m ago', type: 'update' },
+  { title: 'Case #5102 Resolved', sub: 'Peshawar High Court', time: '8m ago', type: 'match' },
+  { title: 'New Lawyer Joined', sub: 'Lahore — Family Law', time: '12m ago', type: 'verify' },
+  { title: 'Case #4756 Filed', sub: 'Multan District Court', time: '15m ago', type: 'update' },
+  { title: 'Jurisdiction Matched', sub: 'Rawalpindi — Civil Law', time: '20m ago', type: 'match' },
+  { title: 'Lawyer Verified', sub: 'Quetta — Property Law', time: '25m ago', type: 'verify' },
+];
+
+// ── Chatbot response logic ───────────────────────────────────
+function getResponse(input: string): string {
+  const q = input.toLowerCase();
+  if (/property|zameen|land|plot/.test(q))
+    return '**Property Law in Pakistan**\n\nProperty disputes fall under the Transfer of Property Act 1882 and Land Revenue Act. Key steps:\n• Verify title deed (Fard) at PLRA\n• File suit in Civil Court for disputes\n• Mutation (Intiqal) required for ownership transfer\n\nWould you like help finding a property lawyer?';
+  if (/fir|criminal|police|arrest|theft|murder/.test(q))
+    return '**FIR & Criminal Law**\n\nTo file an FIR:\n1. Visit the nearest police station\n2. Provide written complaint\n3. Get FIR copy (your right under law)\n\nIf police refuse, you can approach the DSP or file a complaint in court under Section 22-A CrPC.\n\nNeed a criminal lawyer?';
+  if (/family|divorce|khula|custody|marriage|nikah/.test(q))
+    return '**Family Law Assistance**\n\nFamily matters in Pakistan are governed by MFLO 1961:\n• **Divorce**: Husband files Talaq, wife files Khula\n• **Custody**: Courts prioritize child welfare\n• **Maintenance**: Enforceable under Family Courts Act\n\nAll cases go to Family Court. Want me to connect you with a family lawyer?';
+  if (/lawyer|find|hire|advocate|attorney/.test(q))
+    return '**Finding a Lawyer on QanoonBridge**\n\nOur platform has **2,500+ verified advocates** across Pakistan:\n• Filter by district, specialization & language\n• View bar council registration\n• Read client reviews\n• Direct secure messaging\n\nGet Started → /register?role=citizen';
+  if (/web|error|fix|cors|build|deploy|code|bug/.test(q))
+    return '**Web Development Help**\n\nCommon fixes:\n• **CORS**: Add proper headers in your API or use a proxy\n• **Build errors**: Check Node version compatibility\n• **Deploy issues**: Verify env variables are set\n\nShare your error message and I can give more specific guidance!';
+  return '**Welcome to QanoonBridge AI**\n\nI can help you with:\n• 🏛️ Legal questions (property, family, criminal)\n• 📋 Filing cases & finding lawyers\n• 🌐 Web development issues\n\nWhat do you need help with today?';
+}
+
+// ── Stat item with animated counter ─────────────────────────
+function StatItem({ value, label, borderRight }: { value: string; label: string; index: number; borderRight: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setActive(true); obs.disconnect(); }
+    }, { threshold: 0.3 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  const numMatch = value.match(/^([\d,]+)/);
+  const numPart = numMatch ? parseInt(numMatch[1].replace(/,/g, '')) : 0;
+  const suffix = value.replace(/^[\d,]+/, '');
+  const counted = useCounter(numPart, 1800, active);
+  const display = numPart > 0 ? counted.toLocaleString() + suffix : value;
+  return (
+    <div ref={ref} data-reveal style={{ padding: '36px 24px', textAlign: 'center', borderRight: borderRight ? `1px solid ${BR}` : 'none' }} className="stat-item">
+      <div style={{ fontSize: '34px', fontWeight: '800', letterSpacing: '-0.04em', fontFamily: 'var(--font-display)', background: `linear-gradient(135deg, ${N} 0%, ${T} 100%)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: '7px' }}>
+        {display}
+      </div>
+      <div style={{ fontSize: '12.5px', color: '#64748b', fontWeight: '600', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{label}</div>
+    </div>
+  );
+}
+
+// ── LandingChatbot component ─────────────────────────────────
+interface ChatMsg { role: 'user' | 'bot'; text: string; }
+
+function LandingChatbot() {
+  const [open, setOpen] = useState(false);
+  const [msgs, setMsgs] = useState<ChatMsg[]>([{
+    role: 'bot',
+    text: '**Welcome to QanoonBridge AI**\n\nI can help you with legal questions, finding lawyers, filing cases, or web development issues. How can I assist you today?'
+  }]);
+  const [input, setInput] = useState('');
+  const [typing, setTyping] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs, typing]);
+
+  const send = useCallback(() => {
+    const q = input.trim();
+    if (!q) return;
+    setMsgs(m => [...m, { role: 'user', text: q }]);
+    setInput('');
+    setTyping(true);
+    setTimeout(() => {
+      setTyping(false);
+      setMsgs(m => [...m, { role: 'bot', text: getResponse(q) }]);
+    }, 900 + Math.random() * 600);
+  }, [input]);
+
+  const renderText = (text: string) => {
+    const parts = text.split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((p, i) =>
+      p.startsWith('**') && p.endsWith('**')
+        ? <strong key={i}>{p.slice(2, -2)}</strong>
+        : <span key={i}>{p}</span>
+    );
+  };
+
+  const chips = ['Property Law', 'File a Case', 'Find Lawyer', 'FIR Help', 'Fix Web Error'];
+
+  return (
+    <>
+      <style>{`
+        @keyframes pulse-ring {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(15,118,110,0.5), 0 4px 20px rgba(15,118,110,0.45); }
+          50% { box-shadow: 0 0 0 10px rgba(15,118,110,0), 0 4px 20px rgba(15,118,110,0.45); }
+        }
+        @keyframes bounce-dot {
+          0%, 80%, 100% { transform: translateY(0); }
+          40% { transform: translateY(-6px); }
+        }
+        .chat-dot:nth-child(1) { animation: bounce-dot 1.2s infinite 0s; }
+        .chat-dot:nth-child(2) { animation: bounce-dot 1.2s infinite 0.2s; }
+        .chat-dot:nth-child(3) { animation: bounce-dot 1.2s infinite 0.4s; }
+        .chat-chip:hover { background: ${BR} !important; }
+        .chat-input:focus { border-color: ${T} !important; }
+      `}</style>
+
+      {/* Floating button */}
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Open legal assistant chat"
+          style={{
+            position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999,
+            width: '56px', height: '56px', borderRadius: '50%',
+            background: `linear-gradient(135deg, ${T} 0%, #0D9488 100%)`,
+            border: 'none', cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: 'white',
+            animation: 'pulse-ring 2.5s ease-in-out infinite',
+          }}
+        >
+          <Scale size={24} />
+        </button>
+      )}
+
+      {/* Chat panel */}
+      {open && (
+        <div style={{
+          position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999,
+          width: '380px', height: '520px', borderRadius: '20px',
+          overflow: 'hidden', display: 'flex', flexDirection: 'column',
+          boxShadow: '0 24px 80px rgba(15,23,42,0.35)',
+          border: `1px solid ${BR}`,
+        }}>
+          {/* Header */}
+          <div style={{
+            background: `linear-gradient(135deg, ${N} 0%, #1E293B 100%)`,
+            padding: '16px 18px', display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0,
+          }}>
+            <div style={{
+              width: '38px', height: '38px', borderRadius: '10px',
+              background: `linear-gradient(135deg, ${T}, #0D9488)`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+            }}>
+              <Scale size={18} color="white" />
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: '14px', fontWeight: '700', color: 'white', letterSpacing: '-0.02em' }}>QanoonBridge AI</div>
+              <div style={{ fontSize: '11.5px', color: 'rgba(255,255,255,0.5)', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }} />
+                Legal &amp; Web Assistant • Online
+              </div>
+            </div>
+            <button
+              onClick={() => setOpen(false)}
+              aria-label="Close chat"
+              style={{
+                background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: '8px',
+                width: '30px', height: '30px', display: 'flex', alignItems: 'center',
+                justifyContent: 'center', cursor: 'pointer', color: 'rgba(255,255,255,0.6)',
+              }}
+            >
+              <X size={15} />
+            </button>
+          </div>
+
+          {/* Messages */}
+          <div style={{
+            flex: 1, overflowY: 'auto', padding: '14px', background: BG,
+            display: 'flex', flexDirection: 'column', gap: '10px',
+          }}>
+            {msgs.map((m, i) => (
+              <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                <div style={{
+                  maxWidth: '82%', padding: '10px 13px',
+                  borderRadius: m.role === 'user' ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
+                  background: m.role === 'user' ? `linear-gradient(135deg, ${T}, #0D9488)` : 'white',
+                  color: m.role === 'user' ? 'white' : N,
+                  fontSize: '13px', lineHeight: '1.6',
+                  boxShadow: '0 2px 8px rgba(15,23,42,0.08)',
+                  border: m.role === 'bot' ? `1px solid ${BR}` : 'none',
+                  whiteSpace: 'pre-wrap',
+                }}>
+                  {renderText(m.text)}
+                </div>
+              </div>
+            ))}
+            {typing && (
+              <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+                <div style={{
+                  padding: '12px 16px', borderRadius: '14px 14px 14px 4px',
+                  background: 'white', border: `1px solid ${BR}`,
+                  display: 'flex', gap: '4px', alignItems: 'center',
+                }}>
+                  {[0, 1, 2].map(i => (
+                    <span key={i} className="chat-dot" style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#94a3b8', display: 'inline-block' }} />
+                  ))}
+                </div>
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+
+          {/* Quick chips */}
+          <div style={{
+            padding: '8px 14px', background: 'white', borderTop: `1px solid ${BR}`,
+            display: 'flex', gap: '6px', overflowX: 'auto', flexShrink: 0,
+          }}>
+            {chips.map(c => (
+              <button
+                key={c}
+                className="chat-chip"
+                onClick={() => setInput(c)}
+                style={{
+                  flexShrink: 0, padding: '5px 11px', borderRadius: '99px',
+                  border: `1px solid ${BR}`, background: BG,
+                  fontSize: '11.5px', fontWeight: '600', color: N,
+                  cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background 0.15s',
+                }}
+              >{c}</button>
+            ))}
+          </div>
+
+          {/* Input */}
+          <div style={{
+            padding: '10px 14px', background: 'white', borderTop: `1px solid ${BR}`,
+            display: 'flex', gap: '8px', flexShrink: 0,
+          }}>
+            <input
+              className="chat-input"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && send()}
+              placeholder="Ask a legal question..."
+              style={{
+                flex: 1, padding: '9px 13px', borderRadius: '10px',
+                border: `1.5px solid ${BR}`, fontSize: '13px',
+                outline: 'none', background: BG, color: N,
+                transition: 'border-color 0.15s',
+              }}
+            />
+            <button
+              onClick={send}
+              aria-label="Send message"
+              style={{
+                width: '38px', height: '38px', borderRadius: '10px',
+                background: `linear-gradient(135deg, ${T}, #0D9488)`,
+                border: 'none', cursor: 'pointer',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: 'white', flexShrink: 0,
+              }}
+            >
+              <Send size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export default function Home() {
   const { dark, toggle } = useTheme();
+
+  // Scroll reveal
+  useScrollReveal();
+
+  // Typing effect for hero
+  const typedWord = useTyping(['Accessible', 'Affordable', 'Transparent', 'For Everyone']);
+
+  // Live activity ticker state
+  const [tickerItems, setTickerItems] = useState(ACTIVITY_POOL.slice(0, 3));
+  const [tickerIdx, setTickerIdx] = useState(3);
+  const [tickerAnimate, setTickerAnimate] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTickerAnimate(true);
+      setTimeout(() => {
+        setTickerItems(prev => {
+          const next = ACTIVITY_POOL[tickerIdx % ACTIVITY_POOL.length];
+          return [next, prev[0], prev[1]];
+        });
+        setTickerIdx(i => i + 1);
+        setTickerAnimate(false);
+      }, 350);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [tickerIdx]);
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-sans)', background: BG }}>
 
@@ -113,9 +485,9 @@ export default function Home() {
                 background: `linear-gradient(135deg, ${G} 0%, #F0D060 60%, ${G} 100%)`,
                 WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
               }}>
-                Accessible
+                <span>{typedWord}</span>
+                <span style={{ display: 'inline-block', width: '2px', height: '0.85em', background: G, marginLeft: '2px', verticalAlign: 'middle', animation: 'blink-cursor 0.8s step-end infinite' }} />
               </span>
-              <br />to Everyone.
             </h1>
 
             <p style={{ fontSize: '17px', color: 'rgba(255,255,255,0.68)', lineHeight: '1.72', margin: '0 0 40px', maxWidth: '500px', letterSpacing: '-0.01em' }} className="hero-copy">
@@ -182,24 +554,22 @@ export default function Home() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {[
-                  { title: 'Case #4920 Assigned', sub: 'Lahore District Court', time: 'Just now', type: 'match' },
-                  { title: 'Lawyer Verified', sub: 'Karachi — Criminal Law', time: '3m ago', type: 'verify' },
-                  { title: 'Hearing Scheduled', sub: 'Case #4891 — Islamabad', time: '18m ago', type: 'update' },
-                ].map((item, i) => (
-                  <div key={i} style={{
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', overflow: 'hidden' }}>
+                {tickerItems.map((item, i) => (
+                  <div key={`${item.title}-${i}`} style={{
                     display: 'flex', alignItems: 'center', gap: '14px',
                     padding: '14px 16px', borderRadius: '13px',
                     background: 'rgba(255,255,255,0.06)',
                     border: '1px solid rgba(255,255,255,0.08)',
-                    transition: 'background 0.2s',
+                    transition: 'opacity 0.35s ease, transform 0.35s ease',
+                    opacity: tickerAnimate && i === 0 ? 0 : 1,
+                    transform: tickerAnimate && i === 0 ? 'translateY(-12px)' : 'translateY(0)',
                   }}>
                     <div style={{
                       width: '40px', height: '40px', borderRadius: '11px', flexShrink: 0,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: i === 0 ? `rgba(15,118,110,0.25)` : i === 1 ? 'rgba(212,175,55,0.2)' : 'rgba(99,102,241,0.2)',
-                      border: i === 0 ? `1px solid rgba(15,118,110,0.35)` : i === 1 ? 'rgba(212,175,55,0.3)' : '1px solid rgba(99,102,241,0.3)',
+                      background: item.type === 'match' ? `rgba(15,118,110,0.25)` : item.type === 'verify' ? 'rgba(212,175,55,0.2)' : 'rgba(99,102,241,0.2)',
+                      border: item.type === 'match' ? `1px solid rgba(15,118,110,0.35)` : item.type === 'verify' ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(99,102,241,0.3)',
                     }}>
                       {item.type === 'match' ? <MapPin size={17} color={T} /> : item.type === 'verify' ? <Shield size={17} color={G} /> : <Zap size={17} color="#818cf8" />}
                     </div>
@@ -242,23 +612,7 @@ export default function Home() {
             { value: '140+', label: 'Districts Served' },
             { value: '99.9%', label: 'Platform Uptime' },
           ].map((stat, i) => (
-            <div key={i} style={{
-              padding: '36px 24px', textAlign: 'center',
-              borderRight: i < 3 ? `1px solid ${BR}` : 'none',
-            }} className="stat-item">
-              <div style={{
-                fontSize: '34px', fontWeight: '800', letterSpacing: '-0.04em',
-                fontFamily: 'var(--font-display)',
-                background: `linear-gradient(135deg, ${N} 0%, ${T} 100%)`,
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                marginBottom: '7px',
-              }}>
-                {stat.value}
-              </div>
-              <div style={{ fontSize: '12.5px', color: '#64748b', fontWeight: '600', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                {stat.label}
-              </div>
-            </div>
+            <StatItem key={i} value={stat.value} label={stat.label} index={i} borderRight={i < 3} />
           ))}
         </div>
       </section>
@@ -301,11 +655,11 @@ export default function Home() {
                 accent: '#6366f1', bg: 'rgba(99,102,241,0.06)', border: 'rgba(99,102,241,0.15)',
               },
             ].map(({ icon: Icon, title, description, accent, bg, border }) => (
-              <div key={title} style={{
+              <div key={title} data-reveal style={{
                 background: 'white', borderRadius: '18px', padding: '34px',
                 border: `1px solid ${BR}`,
                 boxShadow: '0 2px 12px rgba(15,23,42,0.05)',
-                transition: 'transform 0.22s, box-shadow 0.22s',
+                transition: 'transform 0.22s, box-shadow 0.22s, opacity 0.55s ease',
                 cursor: 'default',
               }}
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLElement).style.boxShadow = `0 16px 40px rgba(15,23,42,0.10)`; }}
@@ -329,7 +683,7 @@ export default function Home() {
       {/* ── CTA ── */}
       <section style={{ padding: '88px 28px', background: 'white' }}>
         <div style={{ maxWidth: '1160px', margin: '0 auto' }}>
-          <div style={{
+          <div data-reveal style={{
             background: `linear-gradient(135deg, ${N} 0%, #1E293B 50%, #0F3460 100%)`,
             borderRadius: '24px', padding: '72px 64px',
             display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
@@ -519,7 +873,15 @@ export default function Home() {
           .cta-panel       { padding: 28px 14px !important; }
           .cta-title       { font-size: 22px !important; }
         }
+
+        /* ── Typing cursor ── */
+        @keyframes blink-cursor {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0; }
+        }
       `}</style>
+
+      <LandingChatbot />
     </div>
   );
 }

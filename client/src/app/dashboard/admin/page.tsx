@@ -1,35 +1,95 @@
 'use client';
 
-import { Users, CheckCircle, XCircle, MapPin, Search, Settings, Activity, Database, Wifi, Lock, FileText, TrendingUp } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Users, CheckCircle, XCircle, MapPin, Search, Settings, Activity, Database, Wifi, Lock, FileText, TrendingUp, Loader2, RefreshCw } from 'lucide-react';
+import { analyticsService, lawyerService } from '@/services/api';
+import type { LawyerProfile } from '@/types';
+import { toast } from 'react-hot-toast';
+import api from '@/services/api';
 
 const T = '#0F766E';
 
-const stats = [
-  { label: 'Total Citizens', value: '12,045', sub: '+8.2% this month', icon: Users, color: 'rgba(15,118,110,0.08)', iconColor: T },
-  { label: 'Verified Lawyers', value: '450', sub: '+3.1% this month', icon: CheckCircle, color: 'rgba(16,185,129,0.08)', iconColor: '#059669' },
-  { label: 'Case Registry', value: '1,023', sub: '+12.5% this month', icon: FileText, color: 'rgba(99,102,241,0.08)', iconColor: '#6366F1' },
-  { label: 'Resolution Rate', value: '94%', sub: '+2.4% this month', icon: TrendingUp, color: 'rgba(234,179,8,0.08)', iconColor: '#CA8A04' },
-];
-
-const pendingLawyers = [
-  { name: 'Sabir Ahmed', district: 'Lahore', bar: 'PBC-1029', specialty: 'Criminal', initials: 'SA' },
-  { name: 'Faiza Noor', district: 'Karachi', bar: 'SBC-4021', specialty: 'Family', initials: 'FN' },
-  { name: 'Usman Ghani', district: 'Peshawar', bar: 'KBC-5012', specialty: 'Civil', initials: 'UG' },
-];
-
-const systemHealth = [
-  { label: 'DB Integrity', value: '100%', status: 'Stable', icon: Database, ok: true },
-  { label: 'Request Latency', value: '22ms', status: 'Optimal', icon: Wifi, ok: true },
-  { label: 'Auth Handlers', value: 'Active', status: 'Secure', icon: Lock, ok: true },
-];
-
 const specialtyStyle: Record<string, { background: string; color: string }> = {
-  Criminal: { background: '#FFF1F2', color: '#BE123C' },
-  Family:   { background: '#F5F3FF', color: '#7C3AED' },
-  Civil:    { background: '#EFF6FF', color: '#1D4ED8' },
+  Criminal:  { background: '#FFF1F2', color: '#BE123C' },
+  Family:    { background: '#F5F3FF', color: '#7C3AED' },
+  Civil:     { background: '#EFF6FF', color: '#1D4ED8' },
+  Corporate: { background: '#F0FDF4', color: '#166534' },
+  Labor:     { background: '#FFF7ED', color: '#9A3412' },
+  default:   { background: '#F9FAFB', color: '#374151' },
 };
 
+interface DashStats {
+  total_cases: number;
+  resolved_cases: number;
+  pending_cases: number;
+  total_users: number;
+  verified_lawyers: number;
+  pending_lawyers: number;
+  resolution_rate: number;
+}
+
+interface PendingLawyer {
+  user_id: string;
+  full_name: string;
+  bar_license_no: string;
+  specialization: string;
+  service_city: string;
+  service_province: string;
+}
+
 export default function AdminDashboard() {
+  const router = useRouter();
+  const [stats, setStats] = useState<DashStats | null>(null);
+  const [pendingLawyers, setPendingLawyers] = useState<PendingLawyer[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [processingId, setProcessingId] = useState<string | null>(null);
+
+  const fetchData = async () => {
+    try {
+      setIsLoading(true);
+      const [statsRes, pendingRes] = await Promise.allSettled([
+        analyticsService.getDashboard(),
+        api.get<{ lawyers: PendingLawyer[] }>('/lawyers/pending'),
+      ]);
+      if (statsRes.status === 'fulfilled') setStats(statsRes.value.data.stats);
+      if (pendingRes.status === 'fulfilled') setPendingLawyers(pendingRes.value.data.lawyers || []);
+    } catch {
+      // silently fail
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchData(); }, []);
+
+  const handleVerify = async (userId: string, action: 'approve' | 'reject') => {
+    setProcessingId(userId);
+    try {
+      await api.patch(`/lawyers/${userId}/verify`, { action });
+      setPendingLawyers(prev => prev.filter(l => l.user_id !== userId));
+      if (stats) {
+        setStats(prev => prev ? {
+          ...prev,
+          pending_lawyers: prev.pending_lawyers - 1,
+          verified_lawyers: action === 'approve' ? prev.verified_lawyers + 1 : prev.verified_lawyers,
+        } : prev);
+      }
+      toast.success(action === 'approve' ? 'Lawyer verified successfully' : 'Lawyer application rejected');
+    } catch {
+      toast.error('Failed to process verification');
+    } finally {
+      setProcessingId(null);
+    }
+  };
+
+  const statCards = [
+    { label: 'Total Citizens', value: stats ? (stats.total_users - stats.verified_lawyers).toLocaleString() : '—', sub: 'Registered users', icon: Users, color: 'rgba(15,118,110,0.08)', iconColor: T },
+    { label: 'Verified Lawyers', value: stats ? stats.verified_lawyers.toLocaleString() : '—', sub: `${stats?.pending_lawyers || 0} pending`, icon: CheckCircle, color: 'rgba(16,185,129,0.08)', iconColor: '#059669' },
+    { label: 'Case Registry', value: stats ? stats.total_cases.toLocaleString() : '—', sub: `${stats?.pending_cases || 0} pending`, icon: FileText, color: 'rgba(99,102,241,0.08)', iconColor: '#6366F1' },
+    { label: 'Resolution Rate', value: stats ? `${stats.resolution_rate}%` : '—', sub: `${stats?.resolved_cases || 0} resolved`, icon: TrendingUp, color: 'rgba(234,179,8,0.08)', iconColor: '#CA8A04' },
+  ];
+
   return (
     <div style={{ maxWidth: '1200px' }}>
       <div className="page-header">
@@ -38,14 +98,19 @@ export default function AdminDashboard() {
           <p className="page-subtitle">Monitor and manage the national legal registry</p>
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
-          <button className="btn-secondary"><Search size={14} />Unified Search</button>
-          <button className="btn-primary"><Settings size={14} />Tenant Config</button>
+          <button className="btn-secondary" onClick={fetchData} disabled={isLoading}>
+            <RefreshCw size={14} />
+            Refresh
+          </button>
+          <button className="btn-primary" onClick={() => router.push('/dashboard/admin/settings')}>
+            <Settings size={14} />Settings
+          </button>
         </div>
       </div>
 
       {/* Stats */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '24px' }} className="dash-grid-4">
-        {stats.map((stat) => (
+        {statCards.map((stat) => (
           <div key={stat.label} className="stat-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
               <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: '500' }}>{stat.label}</span>
@@ -53,7 +118,9 @@ export default function AdminDashboard() {
                 <stat.icon size={14} color={stat.iconColor} />
               </div>
             </div>
-            <p style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px', letterSpacing: '-0.03em', fontFamily: 'var(--font-display)' }}>{stat.value}</p>
+            <p style={{ fontSize: '26px', fontWeight: '800', color: 'var(--text-primary)', margin: '0 0 4px', letterSpacing: '-0.03em', fontFamily: 'var(--font-display)' }}>
+              {isLoading ? <Loader2 size={20} className="animate-spin" style={{ color: '#9ca3af' }} /> : stat.value}
+            </p>
             <p style={{ fontSize: '11px', color: T, margin: 0, fontWeight: '600' }}>{stat.sub}</p>
           </div>
         ))}
@@ -66,45 +133,88 @@ export default function AdminDashboard() {
           <div className="card-header">
             <div>
               <h2 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)', margin: '0 0 2px' }}>Lawyer Verification Queue</h2>
-              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>3 pending approvals</p>
+              <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
+                {isLoading ? 'Loading...' : `${pendingLawyers.length} pending approval${pendingLawyers.length !== 1 ? 's' : ''}`}
+              </p>
             </div>
-            <button className="btn-secondary" style={{ fontSize: '12px' }}>Full Registry</button>
+            <button className="btn-secondary" style={{ fontSize: '12px' }} onClick={() => router.push('/dashboard/admin/verify')}>
+              Full Registry
+            </button>
           </div>
-          <div style={{ overflowX: 'auto' }}>
-            <table className="crm-table">
-              <thead><tr><th>Practitioner</th><th>Bar ID</th><th>Jurisdiction</th><th>Specialty</th><th>Actions</th></tr></thead>
-              <tbody>
-                {pendingLawyers.map((record) => (
-                  <tr key={record.bar}>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <div style={{ width: '32px', height: '32px', background: `linear-gradient(135deg, ${T}, #0D9488)`, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '11px', fontWeight: '700', flexShrink: 0 }}>
-                          {record.initials}
-                        </div>
-                        <div>
-                          <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)', margin: '0 0 1px' }}>{record.name}</p>
-                          <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>Advocate</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td><span className="mono-id">{record.bar}</span></td>
-                    <td><span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-muted)' }}><MapPin size={11} />{record.district}</span></td>
-                    <td><span className="badge" style={specialtyStyle[record.specialty] || {}}>{record.specialty}</span></td>
-                    <td>
-                      <div style={{ display: 'flex', gap: '6px' }}>
-                        <button style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '5px 10px', background: 'var(--primary-subtle)', border: '1px solid var(--primary-border)', borderRadius: '6px', fontSize: '11px', fontWeight: '600', color: T, cursor: 'pointer' }}>
-                          <CheckCircle size={12} />Approve
-                        </button>
-                        <button style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '5px 10px', background: '#FFF1F2', border: '1px solid #FECDD3', borderRadius: '6px', fontSize: '11px', fontWeight: '600', color: '#DC2626', cursor: 'pointer' }}>
-                          <XCircle size={12} />Reject
-                        </button>
-                      </div>
-                    </td>
+
+          {isLoading ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px', gap: '10px', color: 'var(--text-muted)' }}>
+              <Loader2 size={16} className="animate-spin" />
+              <span style={{ fontSize: '13px' }}>Loading queue...</span>
+            </div>
+          ) : pendingLawyers.length === 0 ? (
+            <div style={{ padding: '48px 20px', textAlign: 'center' }}>
+              <CheckCircle size={32} color="#10B981" style={{ marginBottom: '12px' }} />
+              <p style={{ fontSize: '14px', fontWeight: '600', color: '#6b7280', margin: '0 0 4px' }}>All caught up!</p>
+              <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>No pending lawyer verifications</p>
+            </div>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table className="crm-table">
+                <thead>
+                  <tr>
+                    <th>Practitioner</th>
+                    <th>Bar ID</th>
+                    <th>Jurisdiction</th>
+                    <th>Specialty</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {pendingLawyers.slice(0, 5).map((record) => (
+                    <tr key={record.user_id}>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <div style={{ width: '32px', height: '32px', background: `linear-gradient(135deg, ${T}, #0D9488)`, borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '11px', fontWeight: '700', flexShrink: 0 }}>
+                            {(record.full_name || 'LA').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                          </div>
+                          <div>
+                            <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)', margin: '0 0 1px' }}>{record.full_name}</p>
+                            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>Advocate</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span className="mono-id">{record.bar_license_no || '—'}</span></td>
+                      <td>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--text-muted)' }}>
+                          <MapPin size={11} />{record.service_city || record.service_province || '—'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="badge" style={specialtyStyle[record.specialization] || specialtyStyle.default}>
+                          {record.specialization || 'General'}
+                        </span>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          <button
+                            onClick={() => handleVerify(record.user_id, 'approve')}
+                            disabled={processingId === record.user_id}
+                            style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '5px 10px', background: 'var(--primary-subtle)', border: '1px solid var(--primary-border)', borderRadius: '6px', fontSize: '11px', fontWeight: '600', color: T, cursor: 'pointer', opacity: processingId === record.user_id ? 0.5 : 1 }}
+                          >
+                            {processingId === record.user_id ? <Loader2 size={11} className="animate-spin" /> : <CheckCircle size={12} />}
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => handleVerify(record.user_id, 'reject')}
+                            disabled={processingId === record.user_id}
+                            style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '5px 10px', background: '#FFF1F2', border: '1px solid #FECDD3', borderRadius: '6px', fontSize: '11px', fontWeight: '600', color: '#DC2626', cursor: 'pointer', opacity: processingId === record.user_id ? 0.5 : 1 }}
+                          >
+                            <XCircle size={12} />Reject
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
         {/* Right Panel */}
@@ -117,15 +227,19 @@ export default function AdminDashboard() {
               </div>
             </div>
             <div style={{ padding: '4px 0' }}>
-              {systemHealth.map((item, i) => (
-                <div key={item.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 16px', borderBottom: i < systemHealth.length - 1 ? '1px solid var(--border)' : 'none' }}>
+              {[
+                { label: 'DB Integrity', value: '100%', icon: Database, ok: true },
+                { label: 'API Latency', value: '~22ms', icon: Wifi, ok: true },
+                { label: 'Auth Service', value: 'Active', icon: Lock, ok: true },
+              ].map((item, i) => (
+                <div key={item.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 16px', borderBottom: i < 2 ? '1px solid var(--border)' : 'none' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <item.icon size={13} color="var(--text-muted)" />
                     <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{item.label}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
                     <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-primary)' }}>{item.value}</span>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: item.ok ? '#10B981' : '#DC2626', flexShrink: 0, boxShadow: item.ok ? '0 0 5px rgba(16,185,129,0.5)' : 'none' }} />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', flexShrink: 0, boxShadow: '0 0 5px rgba(16,185,129,0.5)' }} />
                   </div>
                 </div>
               ))}
@@ -133,15 +247,20 @@ export default function AdminDashboard() {
           </div>
 
           <div className="crm-card">
-            <div className="card-header"><h3>Districts</h3></div>
-            <div style={{ padding: '14px 16px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Multan', 'Peshawar'].map((tag) => (
-                <span key={tag} className="tag-chip" style={{ cursor: 'pointer' }}>{tag}</span>
+            <div className="card-header"><h3>Quick Actions</h3></div>
+            <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {[
+                { label: 'Verify Lawyers', href: '/dashboard/admin/verify' },
+                { label: 'Manage Users', href: '/dashboard/admin/users' },
+                { label: 'View Analytics', href: '/dashboard/admin/analytics' },
+                { label: 'Case Aggregation', href: '/dashboard/admin/aggregate' },
+              ].map(({ label, href }) => (
+                <button key={label} className="btn-secondary" style={{ justifyContent: 'flex-start', width: '100%', fontSize: '12px' }} onClick={() => router.push(href)}>
+                  {label}
+                </button>
               ))}
             </div>
           </div>
-
-          <button className="btn-primary" style={{ justifyContent: 'center', padding: '12px' }}>Generate Registry Report</button>
         </div>
       </div>
     </div>

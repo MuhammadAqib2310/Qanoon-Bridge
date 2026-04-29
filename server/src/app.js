@@ -1,4 +1,5 @@
 const express = require('express');
+const http = require('http');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
@@ -6,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 const env = require('./config/env');
 const logger = require('./utils/logger');
 const errorHandler = require('./middleware/errorHandler');
+const { initSocket } = require('./services/socket.service');
 
 // Import routes (will be created next)
 const authRoutes = require('./routes/auth.routes');
@@ -16,8 +18,10 @@ const geofencingRoutes = require('./routes/geofencing.routes');
 const aggregationRoutes = require('./routes/aggregation.routes');
 const tenantRoutes = require('./routes/tenant.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
+const aiRoutes = require('./routes/ai.routes');
 
 const app = express();
+const httpServer = http.createServer(app);
 
 // Security middleware
 app.use(helmet());
@@ -82,6 +86,7 @@ app.use('/api/v1/geofencing', geofencingRoutes);
 app.use('/api/v1/aggregations', aggregationRoutes);
 app.use('/api/v1/tenants', tenantRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
+app.use('/api/v1/ai', aiRoutes);
 
 // 404 handler
 app.use((req, res) => {
@@ -93,9 +98,15 @@ app.use(errorHandler);
 
 // Start server
 const PORT = env.port;
-app.listen(PORT, () => {
+
+// Initialize Socket.io
+initSocket(httpServer);
+
+httpServer.listen(PORT, () => {
     logger.info(`Server running on port ${PORT} in ${env.nodeEnv} mode`);
     console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`⚡ Socket.io real-time enabled`);
+    console.log(`🤖 AI Legal Assistant enabled`);
 });
 
 module.exports = app;

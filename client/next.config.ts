@@ -1,10 +1,10 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from 'next';
+import path from 'path';
+
+const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   images: { unoptimized: true },
-  turbopack: {
-    root: __dirname,
-  },
+  outputFileTracingRoot: path.join(__dirname, '../'),
 };
 
 export default nextConfig;
