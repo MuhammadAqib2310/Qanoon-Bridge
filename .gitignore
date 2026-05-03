@@ -32,3 +32,7 @@ server/create-test-users.js
 write_page.js
 FEATURE_1_SETUP.md
 UPGRADE_SUMMARY.md
+
+# Debug API routes (temp)
+client/src/app/api/debug-login/
+client/src/app/api/setup/

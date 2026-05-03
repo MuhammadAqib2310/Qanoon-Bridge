@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { FileText, Plus, Search, ChevronRight, Upload, X, Clock, Loader2, RefreshCw, MapPin, Paperclip } from 'lucide-react';
+import { FileText, Plus, Search, ChevronRight, X, Clock, Loader2, RefreshCw, MapPin, Paperclip, MessageSquare, Send, User } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import { caseService } from '@/services/api';
+import { caseService, commentService } from '@/services/api';
+import type { CaseComment } from '@/services/api';
 import type { Case } from '@/types';
 import CaseTimeline from '@/components/CaseTimeline';
 import CaseDocuments from '@/components/CaseDocuments';
@@ -30,7 +31,13 @@ export default function CitizenCases() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'timeline' | 'documents'>('timeline');
+  const [activeTab, setActiveTab] = useState<'timeline' | 'documents' | 'comments'>('timeline');
+
+  // Comments state
+  const [comments, setComments] = useState<CaseComment[]>([]);
+  const [commentsLoading, setCommentsLoading] = useState(false);
+  const [newComment, setNewComment] = useState('');
+  const [isPostingComment, setIsPostingComment] = useState(false);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -55,7 +62,40 @@ export default function CitizenCases() {
     }
   };
 
+  const fetchComments = async (caseId: string) => {
+    try {
+      setCommentsLoading(true);
+      const res = await commentService.getByCase(caseId);
+      setComments(res.data.comments || []);
+    } catch {
+      toast.error('Failed to load comments');
+    } finally {
+      setCommentsLoading(false);
+    }
+  };
+
+  const handlePostComment = async () => {
+    if (!newComment.trim() || !selectedCaseId) return;
+    setIsPostingComment(true);
+    try {
+      await commentService.create(selectedCaseId, newComment.trim());
+      setNewComment('');
+      toast.success('Comment added');
+      fetchComments(selectedCaseId);
+    } catch {
+      toast.error('Failed to post comment');
+    } finally {
+      setIsPostingComment(false);
+    }
+  };
+
   useEffect(() => { fetchCases(); }, []);
+
+  useEffect(() => {
+    if (selectedCaseId && activeTab === 'comments') {
+      fetchComments(selectedCaseId);
+    }
+  }, [selectedCaseId, activeTab]);
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -368,7 +408,7 @@ export default function CitizenCases() {
 
               {/* Tabs */}
               <div style={{ display: 'flex', borderBottom: '1px solid #e5e7eb' }}>
-                {(['timeline', 'documents'] as const).map(tab => (
+                {(['timeline', 'documents', 'comments'] as const).map(tab => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
@@ -382,8 +422,13 @@ export default function CitizenCases() {
                       transition: 'all 0.15s',
                     }}
                   >
-                    {tab === 'timeline' ? <Clock size={12} /> : <Paperclip size={12} />}
-                    {tab === 'timeline' ? 'Timeline' : 'Documents'}
+                    {tab === 'timeline' ? <Clock size={12} /> : tab === 'documents' ? <Paperclip size={12} /> : <MessageSquare size={12} />}
+                    {tab === 'timeline' ? 'Timeline' : tab === 'documents' ? 'Documents' : 'Comments'}
+                    {tab === 'comments' && comments.length > 0 && (
+                      <span style={{ background: '#0F766E', color: 'white', borderRadius: '99px', fontSize: '9px', padding: '1px 5px', fontWeight: '700' }}>
+                        {comments.length}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -392,12 +437,80 @@ export default function CitizenCases() {
               <div style={{ padding: '16px' }}>
                 {activeTab === 'timeline' ? (
                   <CaseTimeline status={selectedCase.status} />
-                ) : (
+                ) : activeTab === 'documents' ? (
                   <CaseDocuments
                     caseId={selectedCase.id}
                     caseStatus={selectedCase.status}
                     canUpload={true}
                   />
+                ) : (
+                  /* Comments Tab */
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {commentsLoading ? (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', gap: '8px', color: '#9ca3af' }}>
+                        <Loader2 size={14} style={{ animation: 'spin 0.7s linear infinite' }} />
+                        <span style={{ fontSize: '12px' }}>Loading comments...</span>
+                      </div>
+                    ) : comments.length === 0 ? (
+                      <div style={{ padding: '24px', textAlign: 'center', background: '#f9fafb', borderRadius: '8px' }}>
+                        <MessageSquare size={24} color="#d1d5db" style={{ marginBottom: '8px' }} />
+                        <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>No comments yet. Start the conversation.</p>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '240px', overflowY: 'auto' }}>
+                        {comments.map(c => (
+                          <div key={c.id} style={{
+                            padding: '10px 12px', borderRadius: '8px',
+                            background: c.author_role === 'citizen' ? '#f0fdf4' : '#eff6ff',
+                            border: `1px solid ${c.author_role === 'citizen' ? '#bbf7d0' : '#bfdbfe'}`,
+                          }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                              <User size={11} color={c.author_role === 'citizen' ? '#0F766E' : '#1D4ED8'} />
+                              <span style={{ fontSize: '11px', fontWeight: '700', color: c.author_role === 'citizen' ? '#0F766E' : '#1D4ED8' }}>
+                                {c.author_name}
+                              </span>
+                              <span style={{ fontSize: '10px', color: '#9ca3af', marginLeft: 'auto' }}>
+                                {new Date(c.created_at).toLocaleDateString('en-PK', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                              </span>
+                            </div>
+                            <p style={{ fontSize: '12px', color: '#374151', margin: 0, lineHeight: '1.5' }}>{c.content}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Comment input */}
+                    {!['closed', 'rejected'].includes(selectedCase.status) && (
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-end' }}>
+                        <textarea
+                          value={newComment}
+                          onChange={e => setNewComment(e.target.value)}
+                          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handlePostComment(); } }}
+                          placeholder="Write a comment... (Enter to send)"
+                          rows={2}
+                          style={{
+                            flex: 1, padding: '8px 10px', borderRadius: '8px',
+                            border: '1px solid #e5e7eb', fontSize: '12px',
+                            resize: 'none', outline: 'none', fontFamily: 'inherit',
+                          }}
+                        />
+                        <button
+                          onClick={handlePostComment}
+                          disabled={isPostingComment || !newComment.trim()}
+                          style={{
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            width: '36px', height: '36px', borderRadius: '8px', border: 'none',
+                            background: newComment.trim() ? '#0F766E' : '#e5e7eb',
+                            color: newComment.trim() ? 'white' : '#9ca3af',
+                            cursor: newComment.trim() ? 'pointer' : 'not-allowed',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {isPostingComment ? <Loader2 size={14} style={{ animation: 'spin 0.7s linear infinite' }} /> : <Send size={14} />}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             </div>

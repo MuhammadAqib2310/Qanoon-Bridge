@@ -4,10 +4,10 @@ import { useState, useEffect } from 'react';
 import {
   Search, MapPin, Star, Shield, Scale, MessageSquare,
   Loader2, RefreshCw, User, Phone, Mail, Briefcase,
-  ChevronDown, X, Info,
+  ChevronDown, X, Info, StarIcon,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
-import api from '@/services/api';
+import api, { ratingService } from '@/services/api';
 import LawyerMatchScore from '@/components/LawyerMatchScore';
 
 const T = '#0F766E';
@@ -86,6 +86,13 @@ export default function FindLawyers() {
   const [selectedLawyer, setSelectedLawyer] = useState<Lawyer | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
+  // Rating modal state
+  const [ratingLawyer, setRatingLawyer] = useState<Lawyer | null>(null);
+  const [ratingValue, setRatingValue] = useState(0);
+  const [ratingHover, setRatingHover] = useState(0);
+  const [ratingReview, setRatingReview] = useState('');
+  const [isSubmittingRating, setIsSubmittingRating] = useState(false);
+
   const fetchLawyers = async (params?: {
     name?: string; city?: string; province?: string; specialization?: string;
   }) => {
@@ -129,6 +136,26 @@ export default function FindLawyers() {
 
   const hasFilters = searchName || searchCity || searchProvince || searchSpec;
   const activeFilterCount = [searchName, searchCity, searchProvince, searchSpec].filter(Boolean).length;
+
+  const submitRating = async () => {
+    if (!ratingLawyer || ratingValue === 0) {
+      toast.error('Please select a star rating');
+      return;
+    }
+    setIsSubmittingRating(true);
+    try {
+      await ratingService.rateLawyer(ratingLawyer.user_id, ratingValue, ratingReview);
+      toast.success(`You rated Adv. ${ratingLawyer.full_name} ${ratingValue} stars!`);
+      setRatingLawyer(null);
+      setRatingValue(0);
+      setRatingReview('');
+      fetchLawyers();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || 'Failed to submit rating');
+    } finally {
+      setIsSubmittingRating(false);
+    }
+  };
 
   return (
     <div style={{ maxWidth: '1200px' }}>
@@ -456,8 +483,22 @@ export default function FindLawyers() {
                     }}
                   >
                     <Scale size={13} />
-                    Request Consultation
+                    Consult
                   </button>
+                  {/* Rate button */}
+                  {!lawyer.is_demo && (
+                    <button
+                      onClick={e => { e.stopPropagation(); setRatingLawyer(lawyer); setRatingValue(0); setRatingReview(''); }}
+                      title="Rate this lawyer"
+                      style={{
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        width: '36px', borderRadius: '8px', border: '1px solid #FDE68A',
+                        background: '#FFFBEB', color: '#CA8A04', cursor: 'pointer', flexShrink: 0,
+                      }}
+                    >
+                      <Star size={13} />
+                    </button>
+                  )}
                   {lawyer.phone && (
                     <a
                       href={`tel:${lawyer.phone}`}
@@ -505,6 +546,76 @@ export default function FindLawyers() {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* ── Rating Modal ─────────────────────────────────────────────────── */}
+      {ratingLawyer && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+          <div style={{ background: 'white', borderRadius: '16px', padding: '28px', width: '100%', maxWidth: '400px', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0 }}>Rate Adv. {ratingLawyer.full_name}</h2>
+              <button onClick={() => setRatingLawyer(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af' }}>
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Stars */}
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginBottom: '20px' }}>
+              {[1, 2, 3, 4, 5].map(i => (
+                <button
+                  key={i}
+                  onMouseEnter={() => setRatingHover(i)}
+                  onMouseLeave={() => setRatingHover(0)}
+                  onClick={() => setRatingValue(i)}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px', transition: 'transform 0.1s' }}
+                >
+                  <Star
+                    size={36}
+                    fill={(ratingHover || ratingValue) >= i ? '#FBBF24' : 'none'}
+                    color={(ratingHover || ratingValue) >= i ? '#FBBF24' : '#D1D5DB'}
+                    style={{ transform: (ratingHover || ratingValue) >= i ? 'scale(1.15)' : 'scale(1)', transition: 'transform 0.15s' }}
+                  />
+                </button>
+              ))}
+            </div>
+
+            {ratingValue > 0 && (
+              <p style={{ textAlign: 'center', fontSize: '13px', fontWeight: '600', color: '#CA8A04', margin: '0 0 16px' }}>
+                {['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][ratingValue]}
+              </p>
+            )}
+
+            <div style={{ marginBottom: '16px' }}>
+              <label style={{ fontSize: '12px', fontWeight: '600', color: '#374151', display: 'block', marginBottom: '6px' }}>
+                Review (optional)
+              </label>
+              <textarea
+                value={ratingReview}
+                onChange={e => setRatingReview(e.target.value)}
+                placeholder="Share your experience with this lawyer..."
+                rows={3}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '13px', resize: 'none', outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }}
+              />
+            </div>
+
+            <p style={{ fontSize: '11px', color: '#9ca3af', margin: '0 0 16px' }}>
+              Note: You can only rate a lawyer after a case has been resolved with them.
+            </p>
+
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button className="btn-secondary" style={{ flex: 1, justifyContent: 'center' }} onClick={() => setRatingLawyer(null)}>Cancel</button>
+              <button
+                className="btn-primary"
+                style={{ flex: 1, justifyContent: 'center' }}
+                onClick={submitRating}
+                disabled={isSubmittingRating || ratingValue === 0}
+              >
+                {isSubmittingRating ? <Loader2 size={14} style={{ animation: 'spin 0.7s linear infinite' }} /> : <Star size={14} />}
+                Submit Rating
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

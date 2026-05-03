@@ -64,11 +64,43 @@ export interface CaseFilters {
 export const caseService = {
   getAll:       (params?: CaseFilters) => api.get<{ cases: Case[] }>('/cases', { params }),
   getMy:        () => api.get<{ cases: Case[] }>('/cases/my'),
-  getById:      (id: string) => api.get<{ case: Case }>(`/cases/${id}`),
+  getById:      (id: string) => api.get<{ case: CaseDetail }>(`/cases/${id}`),
   create:       (data: Partial<Case>) => api.post<{ case: Case }>('/cases', data),
+  update:       (id: string, data: Partial<Case> & { assigned_lawyer?: string }) =>
+    api.patch<{ case: Case }>(`/cases/${id}`, data),
   updateStatus: (id: string, status: Case['status']) =>
-    api.patch<{ case: Case }>(`/cases/${id}/status`, { status }),
+    api.patch<{ case: Case }>(`/cases/${id}`, { status }),
 };
+
+// ─── Case Comments ────────────────────────────────────────────────────────────
+export interface CaseComment {
+  id: string;
+  case_id?: string;
+  content: string;
+  is_internal: boolean;
+  created_at: string;
+  author_id: string;
+  author_name: string;
+  author_role: string;
+}
+
+export const commentService = {
+  getByCase: (caseId: string) =>
+    api.get<{ comments: CaseComment[] }>(`/cases/${caseId}/comments`),
+  create: (caseId: string, content: string, is_internal = false) =>
+    api.post<{ comment: CaseComment }>(`/cases/${caseId}/comments`, { content, is_internal }),
+};
+
+// ─── Case Detail (extended) ───────────────────────────────────────────────────
+export interface CaseDetail extends Case {
+  submitter_name?: string;
+  submitter_email?: string;
+  submitter_phone?: string;
+  lawyer_name?: string;
+  lawyer_email?: string;
+  documents?: import('@/types').CaseDocument[];
+  comments?: CaseComment[];
+}
 
 // ─── Lawyers ─────────────────────────────────────────────────────────────────
 export interface NearbyLawyerParams {
@@ -88,13 +120,57 @@ export const lawyerService = {
     api.patch(`/lawyers/${id}/verify`, { action }),
 };
 
+// ─── Aggregations ─────────────────────────────────────────────────────────────
+export const aggregationService = {
+  getAll: () => api.get<{ aggregations: any[] }>('/aggregations'),
+  create: (data: { title: string; category: string; description?: string; lead_lawyer?: string }) =>
+    api.post<{ aggregation: any }>('/aggregations', data),
+};
+
+// ─── Lawyer Rating ────────────────────────────────────────────────────────────
+export const ratingService = {
+  rateLawyer: (lawyerId: string, rating: number, review?: string, case_id?: string) =>
+    api.post(`/lawyers/${lawyerId}/rate`, { rating, review, case_id }),
+};
+
+// ─── Audit Logs ───────────────────────────────────────────────────────────────
+export const auditService = {
+  getLogs: (params?: { limit?: number; offset?: number; action?: string; search?: string }) =>
+    api.get<{ logs: any[]; total: number }>('/audit-logs', { params }),
+};
+
+// ─── Tenants ──────────────────────────────────────────────────────────────────
+export const tenantService = {
+  getAll: () => api.get<{ tenants: any[] }>('/tenants'),
+  create: (data: { name: string; slug: string; domain?: string; plan?: string }) =>
+    api.post<{ tenant: any }>('/tenants', data),
+  update: (id: string, data: Partial<{ name: string; domain: string; plan: string; status: string }>) =>
+    api.patch<{ tenant: any }>(`/tenants/${id}`, data),
+  delete: (id: string) => api.delete(`/tenants/${id}`),
+};
+
 // ─── Lawyers (extended) ──────────────────────────────────────────────────────
+export interface ServiceArea {
+  id: string;
+  lawyer_id: string;
+  tenant_id: string;
+  city: string;
+  district: string;
+  province: string;
+  is_primary: boolean;
+  created_at?: string;
+}
+
 export const lawyerServiceExtended = {
   ...lawyerService,
   getMyCases: (lawyerId: string) =>
     api.get<{ cases: Case[] }>(`/lawyers/${lawyerId}/cases`),
+  getServiceAreas: (lawyerId: string) =>
+    api.get<{ areas: ServiceArea[] }>(`/lawyers/${lawyerId}/service-areas`),
   updateServiceAreas: (lawyerId: string, areas: { city: string; district?: string; province: string; is_primary?: boolean }[]) =>
-    api.post(`/lawyers/${lawyerId}/service-areas`, { areas }),
+    api.post<{ areas: ServiceArea[] }>(`/lawyers/${lawyerId}/service-areas`, { areas }),
+  deleteServiceArea: (lawyerId: string, areaId: string) =>
+    api.delete(`/lawyers/${lawyerId}/service-areas?areaId=${areaId}`),
 };
 
 // ─── Analytics ───────────────────────────────────────────────────────────────
