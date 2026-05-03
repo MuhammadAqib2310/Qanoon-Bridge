@@ -27,5 +27,13 @@ export async function GET(req: NextRequest) {
     .order('submitted_at', { ascending: false });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ cases: cases || [] });
+
+  // Flatten lawyer name
+  const result = (cases || []).map((c: any) => ({
+    ...c,
+    lawyer_name: c.lawyer?.full_name ?? null,
+    lawyer: undefined,
+  }));
+
+  return NextResponse.json({ cases: result });
 }

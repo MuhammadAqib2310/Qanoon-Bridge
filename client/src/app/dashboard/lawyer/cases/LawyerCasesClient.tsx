@@ -16,17 +16,24 @@ import {
   ExternalLink,
   Loader2,
   RefreshCw,
+  CheckCircle,
+  XCircle,
+  PlayCircle,
+  MessageSquare,
+  Send,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/services/api';
+import { caseService, commentService } from '@/services/api';
+import type { CaseComment } from '@/services/api';
 import type { Case } from '@/types';
 
 interface CaseWithDetails extends Case {
   submitter_name?: string;
   submitter_email?: string;
   documents?: { id: string; file_name: string; file_url: string }[];
-  comments?: { id: string; content: string; author_name: string; created_at: string }[];
+  comments?: CaseComment[];
 }
 
 const statusStyle: Record<string, { background: string; color: string }> = {
@@ -60,6 +67,7 @@ export default function LawyerCasesClient() {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   const fetchCases = async () => {
     if (!user) return;
@@ -132,7 +140,7 @@ export default function LawyerCasesClient() {
     if (!newComment.trim() || !selectedCaseId) return;
     setIsSubmittingComment(true);
     try {
-      await api.post(`/cases/${selectedCaseId}/comments`, { content: newComment });
+      await commentService.create(selectedCaseId, newComment.trim());
       toast.success('Comment added');
       setNewComment('');
       fetchCaseDetail(selectedCaseId);
@@ -140,6 +148,21 @@ export default function LawyerCasesClient() {
       toast.error('Failed to add comment');
     } finally {
       setIsSubmittingComment(false);
+    }
+  };
+
+  const updateCaseStatus = async (newStatus: Case['status']) => {
+    if (!selectedCaseId) return;
+    setIsUpdatingStatus(true);
+    try {
+      await caseService.update(selectedCaseId, { status: newStatus });
+      toast.success(`Case marked as ${newStatus.replace(/_/g, ' ')}`);
+      fetchCaseDetail(selectedCaseId);
+      fetchCases();
+    } catch {
+      toast.error('Failed to update case status');
+    } finally {
+      setIsUpdatingStatus(false);
     }
   };
 
@@ -188,6 +211,35 @@ export default function LawyerCasesClient() {
                 <h1 style={{ fontSize: '20px', fontWeight: '700', color: '#111827', margin: 0 }}>
                   {selectedCaseDetail.title}
                 </h1>
+              </div>
+              {/* Status Action Buttons */}
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {selectedCaseDetail.status === 'assigned' && (
+                  <button
+                    className="btn-primary"
+                    onClick={() => updateCaseStatus('in_progress')}
+                    disabled={isUpdatingStatus}
+                    style={{ fontSize: '12px', padding: '8px 14px' }}
+                  >
+                    {isUpdatingStatus ? <Loader2 size={13} className="animate-spin" /> : <PlayCircle size={13} />}
+                    Start Working
+                  </button>
+                )}
+                {['assigned', 'in_progress'].includes(selectedCaseDetail.status) && (
+                  <button
+                    onClick={() => updateCaseStatus('resolved')}
+                    disabled={isUpdatingStatus}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: '6px',
+                      padding: '8px 14px', borderRadius: '8px', border: 'none',
+                      background: '#F0FDFA', color: '#0F766E', fontSize: '12px',
+                      fontWeight: '600', cursor: 'pointer', border: '1px solid #99F6E4',
+                    }}
+                  >
+                    {isUpdatingStatus ? <Loader2 size={13} className="animate-spin" /> : <CheckCircle size={13} />}
+                    Mark Resolved
+                  </button>
+                )}
               </div>
             </div>
 

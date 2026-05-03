@@ -52,6 +52,7 @@ const menuItems = {
   ],
   admin: [
     { icon: LayoutDashboard, label: 'Overview', href: '/dashboard/admin' },
+    { icon: FileText, label: 'Case Management', href: '/dashboard/admin/cases' },
     { icon: Users, label: 'Lawyer Verification', href: '/dashboard/admin/verify' },
     { icon: Landmark, label: 'Case Aggregation', href: '/dashboard/admin/aggregate' },
     { icon: ClipboardList, label: 'User Management', href: '/dashboard/admin/users' },

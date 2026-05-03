@@ -18,10 +18,14 @@ export default function ForgotPasswordPage() {
     }
     setIsLoading(true);
     try {
-      // TODO: Call API when backend implements forgot password
-      await new Promise(r => setTimeout(r, 1500));
+      await fetch('/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      // Always show success (prevents email enumeration)
       setEmailSent(true);
-      toast.success('Password reset link sent to your email');
+      toast.success('Reset link sent if email exists');
     } catch {
       toast.error('Failed to send reset link. Please try again.');
     } finally {
