@@ -65,7 +65,8 @@
 }
 
 /* ─── Dark Mode Tokens ───────────────────────────────────────── */
-.dark {
+.dark,
+[data-theme="dark"] {
   --bg:               #0A0F1A;
   --surface:          #111827;
   --surface-2:        #1A2235;
@@ -586,33 +587,47 @@ h1, h2, h3 {
 .delay-600 { animation-delay: 600ms; }
 
 /* ─── Dark mode card/surface overrides ──────────────────────── */
-.dark .crm-card  { background: var(--surface); border-color: var(--border); }
-.dark .stat-card { background: var(--surface); border-color: var(--border); }
-.dark .glass-nav {
+.dark .crm-card,
+[data-theme="dark"] .crm-card  { background: var(--surface); border-color: var(--border); }
+.dark .stat-card,
+[data-theme="dark"] .stat-card { background: var(--surface); border-color: var(--border); }
+.dark .glass-nav,
+[data-theme="dark"] .glass-nav {
   background: rgba(10,15,26,0.88);
   border-bottom-color: rgba(255,255,255,0.06);
 }
-.dark .glass-card {
+.dark .glass-card,
+[data-theme="dark"] .glass-card {
   background: rgba(17,24,39,0.92);
   border-color: rgba(255,255,255,0.08);
 }
-.dark .btn-secondary {
+.dark .btn-secondary,
+[data-theme="dark"] .btn-secondary {
   background: var(--surface-2);
   border-color: var(--border);
   color: var(--text-primary);
 }
-.dark .btn-secondary:hover {
+.dark .btn-secondary:hover,
+[data-theme="dark"] .btn-secondary:hover {
   background: var(--surface-3);
   border-color: var(--border-hover);
 }
-.dark .form-input {
+.dark .form-input,
+[data-theme="dark"] .form-input {
   background: var(--surface-2);
   border-color: var(--border);
   color: var(--text-primary);
 }
-.dark .crm-table th { background: var(--surface-2); }
-.dark .crm-table tbody tr:hover { background: var(--surface-2); }
-.dark .notif-item.unread { background: rgba(15,118,110,0.08); }
+.dark .crm-table th,
+[data-theme="dark"] .crm-table th { background: var(--surface-2); }
+.dark .crm-table tbody tr:hover,
+[data-theme="dark"] .crm-table tbody tr:hover { background: var(--surface-2); }
+.dark .notif-item.unread,
+[data-theme="dark"] .notif-item.unread { background: rgba(15,118,110,0.08); }
+
+/* Body background in dark mode */
+.dark body,
+[data-theme="dark"] body { background: var(--bg); color: var(--text-primary); }
 
 /* ─── Dark mode toggle button ────────────────────────────────── */
 .theme-toggle {
@@ -965,12 +980,40 @@ h1, h2, h3 {
   .crm-table { font-size: 12px !important; }
   .crm-table th, .crm-table td { padding: 10px 12px !important; }
   .btn-primary, .btn-secondary { padding: 9px 16px !important; font-size: 13px !important; }
+
+  /* Hide less important table columns on mobile */
+  .crm-table .hide-mobile { display: none !important; }
+
+  /* Stack grids on mobile */
+  [style*="grid-template-columns: 1fr 340px"],
+  [style*="grid-template-columns: 1fr 320px"],
+  [style*="grid-template-columns: 1fr 300px"],
+  [style*="grid-template-columns: 1fr 280px"],
+  [style*="grid-template-columns: 1fr 360px"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Fix modal on mobile */
+  [style*="maxWidth: '560px'"],
+  [style*="maxWidth: '440px'"],
+  [style*="maxWidth: '420px'"] {
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 16px 16px 0 0 !important;
+  }
 }
 
 @media (max-width: 480px) {
   .dash-grid-4 { grid-template-columns: 1fr !important; }
   .stat-card { padding: 16px !important; }
   .crm-card { border-radius: 12px !important; }
+  .page-title { font-size: 16px !important; }
+
+  /* Smaller buttons on very small screens */
+  .btn-primary, .btn-secondary { padding: 8px 12px !important; font-size: 12px !important; }
+
+  /* Hide sidebar on mobile for detail views */
+  .mobile-hide-sidebar { display: none !important; }
 }
 
 /* ─── Card hover lift ───────────────────────────────────────── */

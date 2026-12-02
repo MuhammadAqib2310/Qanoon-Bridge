@@ -1,200 +1,195 @@
 'use client';
 
 import { useState } from 'react';
-import { Settings, Shield, Lock, Zap, Bell, Server, Save, Globe, RefreshCw, Database } from 'lucide-react';
+import { Settings, Shield, Lock, Zap, Bell, Server, Save, RefreshCw, Database, CheckCircle, AlertTriangle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+
+const T = '#0F766E';
+const G = '#D4AF37';
+
+function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button onClick={onToggle} style={{ width: '42px', height: '24px', flexShrink: 0, background: on ? T : 'var(--surface-3)', borderRadius: '12px', position: 'relative', border: 'none', cursor: 'pointer', transition: 'background 0.2s', boxShadow: on ? `0 2px 8px rgba(15,118,110,0.35)` : 'none' }}>
+      <div style={{ width: '18px', height: '18px', background: 'white', borderRadius: '50%', position: 'absolute', top: '3px', left: on ? '21px' : '3px', transition: 'left 0.2s', boxShadow: '0 1px 4px rgba(0,0,0,0.2)' }} />
+    </button>
+  );
+}
 
 export default function GlobalConfig() {
   const [isSaving, setIsSaving] = useState(false);
-  const [securityToggles, setSecurityToggles] = useState([true, true, true]);
+  const [e2e, setE2e] = useState(true);
+  const [blockchain, setBlockchain] = useState(true);
+  const [isolation, setIsolation] = useState(true);
+  const [emailCritical, setEmailCritical] = useState(true);
+  const [smsHearings, setSmsHearings] = useState(false);
   const [autoAgg, setAutoAgg] = useState(false);
+  const [apiVersion, setApiVersion] = useState('v1.5.0-stable');
+  const [cacheTtl, setCacheTtl] = useState(3600000);
+  const [geoRadius, setGeoRadius] = useState(50);
+  const [rateLimit, setRateLimit] = useState(100);
 
   const handleSave = () => {
     setIsSaving(true);
     setTimeout(() => {
       setIsSaving(false);
-      toast.success('Master configuration propagation complete');
+      toast.success('✅ Global config propagated to all tenants');
     }, 1500);
   };
 
-  const toggleSecurity = (idx: number) => {
-    setSecurityToggles(prev => prev.map((v, i) => i === idx ? !v : v));
-  };
+  const securityItems = [
+    { label: 'End-to-End Encryption', sub: 'Mandatory for all legal documents', on: e2e, toggle: () => setE2e(p => !p) },
+    { label: 'Blockchain Audit Trail', sub: 'Enable immutable case filing logs', on: blockchain, toggle: () => setBlockchain(p => !p) },
+    { label: 'Multi-Tenant Isolation', sub: 'Strict database logical separation', on: isolation, toggle: () => setIsolation(p => !p) },
+  ];
+
+  const notifItems = [
+    { label: 'Email Alerts for Critical Events', on: emailCritical, toggle: () => setEmailCritical(p => !p) },
+    { label: 'SMS Notifications for Hearings', on: smsHearings, toggle: () => setSmsHearings(p => !p) },
+    { label: 'Auto-Aggregation Alerts', on: autoAgg, toggle: () => setAutoAgg(p => !p) },
+  ];
 
   return (
     <div style={{ maxWidth: '900px' }}>
       <div className="page-header">
         <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <div style={{ width: '28px', height: '28px', borderRadius: '7px', background: 'rgba(15,118,110,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Settings size={14} color={T} />
+            </div>
+            <span style={{ fontSize: '11px', fontWeight: '700', color: T, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Master Control</span>
+          </div>
           <h1 className="page-title">Global Master Configuration</h1>
           <p className="page-subtitle">Platform-wide infrastructure policies, security headers, and core API parameters</p>
         </div>
-        <button
-          className="btn-primary"
-          onClick={handleSave}
-          disabled={isSaving}
-        >
-          <Zap size={14} />
-          {isSaving ? 'Propagating...' : 'Propagate Config'}
+        <button className="btn-primary" onClick={handleSave} disabled={isSaving}>
+          {isSaving ? <><span style={{ width: '14px', height: '14px', border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%', animation: 'spin 0.7s linear infinite', display: 'inline-block' }} />Propagating...</> : <><Zap size={14} />Propagate Config</>}
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '24px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: '24px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+
           {/* Security Policy */}
-          <div className="crm-card" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Shield size={18} color="#01411C" />
-              Master Security Policy (MSP)
+          <div className="crm-card animate-fade-in-up" style={{ padding: '24px' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: '700', margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)' }}>
+              <Shield size={17} color={T} />Master Security Policy (MSP)
             </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              {[
-                { label: 'End-to-End Encryption', sub: 'Mandatory for all legal documents' },
-                { label: 'Blockchain Audit Trail', sub: 'Enable immutable case filing logs' },
-                { label: 'Multi-Tenant Isolation', sub: 'Strict database logical separation' },
-              ].map((item, idx) => (
-                <div key={idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 16px' }}>These settings apply globally across all tenants.</p>
+            <div>
+              {securityItems.map((item, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '14px 0', borderBottom: i < securityItems.length - 1 ? '1px solid var(--border)' : 'none' }}>
                   <div>
-                    <p style={{ fontSize: '13px', fontWeight: '600', margin: 0 }}>{item.label}</p>
-                    <p style={{ fontSize: '11px', color: '#6b7280', margin: 0 }}>{item.sub}</p>
+                    <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)', margin: 0 }}>{item.label}</p>
+                    <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{item.sub}</p>
                   </div>
-                  <button
-                    onClick={() => toggleSecurity(idx)}
-                    style={{
-                      width: '40px', height: '22px', flexShrink: 0,
-                      background: securityToggles[idx] ? '#01411C' : '#e5e7eb',
-                      borderRadius: '11px', position: 'relative', border: 'none', cursor: 'pointer',
-                      transition: 'background 0.2s'
-                    }}
-                  >
-                    <div style={{
-                      width: '16px', height: '16px', background: 'white', borderRadius: '50%',
-                      position: 'absolute', top: '3px',
-                      right: securityToggles[idx] ? '3px' : 'auto',
-                      left: securityToggles[idx] ? 'auto' : '3px',
-                      transition: 'left 0.2s, right 0.2s'
-                    }} />
-                  </button>
+                  <Toggle on={item.on} onToggle={item.toggle} />
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Infrastructure Routing */}
-          <div className="crm-card" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Server size={18} color="#01411C" />
-              Infrastructure Routing
+          {/* Infrastructure */}
+          <div className="crm-card animate-fade-in-up" style={{ padding: '24px', animationDelay: '80ms' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: '700', margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)' }}>
+              <Server size={17} color={T} />Infrastructure Routing
             </h3>
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 20px' }}>Core API and performance parameters.</p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <div>
-                <label style={{ fontSize: '11px', fontWeight: '700', color: '#6b7280', display: 'block', marginBottom: '6px' }}>API Version Lock</label>
-                <select style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px' }}>
-                  <option>v1.5.0-stable</option>
-                  <option>v1.6.0-beta</option>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', display: 'block', marginBottom: '7px' }}>API Version Lock</label>
+                <select value={apiVersion} onChange={e => setApiVersion(e.target.value)} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '13px', background: 'var(--surface)', color: 'var(--text-primary)', outline: 'none' }}>
+                  <option value="v1.5.0-stable">v1.5.0-stable</option>
+                  <option value="v1.6.0-beta">v1.6.0-beta</option>
                 </select>
               </div>
               <div>
-                <label style={{ fontSize: '11px', fontWeight: '700', color: '#6b7280', display: 'block', marginBottom: '6px' }}>Cache TTL (ms)</label>
-                <input type="number" defaultValue={3600000} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px', boxSizing: 'border-box' }} />
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', display: 'block', marginBottom: '7px' }}>Cache TTL (ms)</label>
+                <input type="number" value={cacheTtl} onChange={e => setCacheTtl(Number(e.target.value))} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '13px', background: 'var(--surface)', color: 'var(--text-primary)', outline: 'none', boxSizing: 'border-box' }} onFocus={e => e.currentTarget.style.borderColor = T} onBlur={e => e.currentTarget.style.borderColor = 'var(--border)'} />
               </div>
               <div>
-                <label style={{ fontSize: '11px', fontWeight: '700', color: '#6b7280', display: 'block', marginBottom: '6px' }}>Max Geofence Radius (km)</label>
-                <input type="number" defaultValue={50} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px', boxSizing: 'border-box' }} />
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', display: 'block', marginBottom: '7px' }}>Max Geofence Radius (km)</label>
+                <input type="number" value={geoRadius} onChange={e => setGeoRadius(Number(e.target.value))} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '13px', background: 'var(--surface)', color: 'var(--text-primary)', outline: 'none', boxSizing: 'border-box' }} onFocus={e => e.currentTarget.style.borderColor = T} onBlur={e => e.currentTarget.style.borderColor = 'var(--border)'} />
               </div>
               <div>
-                <label style={{ fontSize: '11px', fontWeight: '700', color: '#6b7280', display: 'block', marginBottom: '6px' }}>Rate Limit (req/min)</label>
-                <input type="number" defaultValue={100} style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '13px', boxSizing: 'border-box' }} />
+                <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', display: 'block', marginBottom: '7px' }}>Rate Limit (req/min)</label>
+                <input type="number" value={rateLimit} onChange={e => setRateLimit(Number(e.target.value))} style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid var(--border)', fontSize: '13px', background: 'var(--surface)', color: 'var(--text-primary)', outline: 'none', boxSizing: 'border-box' }} onFocus={e => e.currentTarget.style.borderColor = T} onBlur={e => e.currentTarget.style.borderColor = 'var(--border)'} />
               </div>
             </div>
           </div>
 
-          {/* Notification Policy */}
-          <div className="crm-card" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: '700', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Bell size={18} color="#01411C" />
-              Notification Policy
+          {/* Notifications */}
+          <div className="crm-card animate-fade-in-up" style={{ padding: '24px', animationDelay: '120ms' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: '700', margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)' }}>
+              <Bell size={17} color={T} />Notification Policy
             </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {[
-                { label: 'Email Alerts for Critical Events', enabled: true },
-                { label: 'SMS Notifications for Hearings', enabled: false },
-                { label: 'Auto-Aggregation Alerts', enabled: autoAgg },
-              ].map((item, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '13px', color: '#374151' }}>{item.label}</span>
-                  <button
-                    onClick={() => i === 2 && setAutoAgg(!autoAgg)}
-                    style={{
-                      width: '36px', height: '20px', flexShrink: 0,
-                      background: item.enabled ? '#01411C' : '#e5e7eb',
-                      borderRadius: '10px', position: 'relative', border: 'none', cursor: 'pointer'
-                    }}
-                  >
-                    <div style={{
-                      width: '14px', height: '14px', background: 'white', borderRadius: '50%',
-                      position: 'absolute', top: '3px',
-                      right: item.enabled ? '3px' : 'auto',
-                      left: item.enabled ? 'auto' : '3px',
-                    }} />
-                  </button>
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 16px' }}>Global notification settings for all tenants.</p>
+            <div>
+              {notifItems.map((item, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 0', borderBottom: i < notifItems.length - 1 ? '1px solid var(--border)' : 'none' }}>
+                  <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{item.label}</span>
+                  <Toggle on={item.on} onToggle={item.toggle} />
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Right Sidebar */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          {/* System Integrity */}
-          <div className="crm-card" style={{ padding: '20px' }}>
-            <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px' }}>
-              System Integrity
-            </h4>
-            {[
-              { label: 'Auth Service', status: 'Up' },
-              { label: 'DB Layer', status: 'Active' },
-              { label: 'Geo Engine', status: 'Running' },
-              { label: 'Audit Chain', status: 'Synced' },
-            ].map((item, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px', background: '#f0faf4', borderRadius: '6px', marginBottom: '6px' }}>
-                <div style={{ width: '6px', height: '6px', background: '#059669', borderRadius: '50%', flexShrink: 0 }} />
-                <span style={{ fontSize: '11px', fontWeight: '600', color: '#01411C' }}>{item.label}: {item.status}</span>
-              </div>
-            ))}
-          </div>
+        {/* Sidebar */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
-          {/* Quick Actions */}
-          <div className="crm-card" style={{ padding: '20px' }}>
-            <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '12px' }}>
-              Quick Actions
-            </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <button className="btn-secondary" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => toast.success('Re-indexing search...')}>
-                <RefreshCw size={13} />
-                Re-index Search
-              </button>
-              <button className="btn-secondary" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => toast.success('Auth cache flushed')}>
-                <Lock size={13} />
-                Flush Auth Cache
-              </button>
-              <button className="btn-secondary" style={{ justifyContent: 'flex-start', width: '100%' }} onClick={() => toast.success('DB backup initiated')}>
-                <Database size={13} />
-                Backup Database
-              </button>
+          {/* System Integrity */}
+          <div className="crm-card animate-fade-in-up" style={{ animationDelay: '50ms', overflow: 'hidden' }}>
+            <div style={{ background: `linear-gradient(135deg, #0A1628, #0F766E)`, padding: '16px 20px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                <Shield size={14} color={G} />
+                <span style={{ fontSize: '12px', fontWeight: '700', color: 'white' }}>System Integrity</span>
+              </div>
+              <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)', margin: 0 }}>All services operational</p>
+            </div>
+            <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {[
+                { label: 'Auth Service', status: 'Up' },
+                { label: 'DB Layer', status: 'Active' },
+                { label: 'Geo Engine', status: 'Running' },
+                { label: 'Audit Chain', status: 'Synced' },
+              ].map((item, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 10px', background: 'rgba(15,118,110,0.06)', borderRadius: '7px', border: '1px solid rgba(15,118,110,0.1)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10B981', boxShadow: '0 0 5px rgba(16,185,129,0.5)' }} />
+                    <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: '500' }}>{item.label}</span>
+                  </div>
+                  <span style={{ fontSize: '11px', fontWeight: '700', color: T }}>{item.status}</span>
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Emergency Mode */}
-          <div className="crm-card" style={{ padding: '20px', borderColor: '#fecaca', background: '#fef2f2' }}>
-            <h4 style={{ fontSize: '12px', fontWeight: '700', color: '#dc2626', marginBottom: '8px' }}>Emergency Mode</h4>
-            <p style={{ fontSize: '11px', color: '#991b1b', marginBottom: '12px', lineHeight: '1.5' }}>
+          {/* Quick Actions */}
+          <div className="crm-card animate-fade-in-up" style={{ animationDelay: '100ms', padding: '16px' }}>
+            <h4 style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', margin: '0 0 12px' }}>Quick Actions</h4>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+              {[
+                { label: 'Re-index Search', icon: RefreshCw, action: () => toast.success('Re-indexing...') },
+                { label: 'Flush Auth Cache', icon: Lock, action: () => toast.success('Cache flushed') },
+                { label: 'Backup Database', icon: Database, action: () => toast.success('Backup initiated') },
+              ].map(({ label, icon: Icon, action }) => (
+                <button key={label} className="btn-secondary" style={{ justifyContent: 'flex-start', width: '100%', fontSize: '12px' }} onClick={action}>
+                  <Icon size={13} />{label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Emergency */}
+          <div className="crm-card animate-fade-in-up" style={{ animationDelay: '150ms', padding: '16px', borderColor: '#FECDD3', background: '#FFF1F2' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '8px' }}>
+              <AlertTriangle size={14} color="#DC2626" />
+              <h4 style={{ fontSize: '13px', fontWeight: '700', color: '#DC2626', margin: 0 }}>Emergency Mode</h4>
+            </div>
+            <p style={{ fontSize: '11px', color: '#991B1B', margin: '0 0 12px', lineHeight: '1.5' }}>
               Disable all case filings nationwide in case of system-wide audit.
             </p>
-            <button
-              className="btn-secondary"
-              style={{ width: '100%', borderColor: '#fecaca', color: '#dc2626', background: 'white' }}
-              onClick={() => toast.error('Emergency lockdown requires 2FA confirmation')}
-            >
+            <button className="btn-secondary" style={{ width: '100%', borderColor: '#FECDD3', color: '#DC2626', background: 'white', justifyContent: 'center' }} onClick={() => toast.error('Emergency lockdown requires 2FA confirmation')}>
               Activate Lockdown
             </button>
           </div>

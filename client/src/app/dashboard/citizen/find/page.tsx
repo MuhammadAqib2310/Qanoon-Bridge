@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react';
 import {
   Search, MapPin, Star, Shield, Scale, MessageSquare,
-  Loader2, RefreshCw, User, Phone, Mail, Briefcase,
-  ChevronDown, X, Info, StarIcon,
+  Loader2, RefreshCw, User, Phone, Briefcase,
+  ChevronDown, X, Info, Navigation, LocateFixed,
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import api, { ratingService } from '@/services/api';
@@ -86,6 +86,11 @@ export default function FindLawyers() {
   const [selectedLawyer, setSelectedLawyer] = useState<Lawyer | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
+  // Near to me state
+  const [isLocating, setIsLocating] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ city: string; province: string } | null>(null);
+  const [nearMeActive, setNearMeActive] = useState(false);
+
   // Rating modal state
   const [ratingLawyer, setRatingLawyer] = useState<Lawyer | null>(null);
   const [ratingValue, setRatingValue] = useState(0);
@@ -116,6 +121,79 @@ export default function FindLawyers() {
   };
 
   useEffect(() => { fetchLawyers(); }, []);
+
+  // ── Near to Me ────────────────────────────────────────────────────────────
+  const handleNearMe = () => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation is not supported by your browser');
+      return;
+    }
+
+    setIsLocating(true);
+    toast('📍 Getting your location...', { duration: 2000 });
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          // Reverse geocode using free API
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1`,
+            { headers: { 'Accept-Language': 'en' } }
+          );
+          const data = await res.json();
+          const addr = data.address || {};
+
+          // Extract city and province from response
+          const city = addr.city || addr.town || addr.village || addr.county || '';
+          const province = addr.state || addr.region || '';
+
+          // Map Pakistan province names
+          const provinceMap: Record<string, string> = {
+            'Punjab': 'Punjab',
+            'Sindh': 'Sindh',
+            'Khyber Pakhtunkhwa': 'KPK',
+            'Balochistan': 'Balochistan',
+            'Islamabad Capital Territory': 'ICT',
+            'Gilgit-Baltistan': 'GB',
+            'Azad Kashmir': 'AJK',
+          };
+          const mappedProvince = provinceMap[province] || province;
+
+          setUserLocation({ city, province: mappedProvince });
+          setSearchCity(city);
+          setSearchProvince(mappedProvince);
+          setNearMeActive(true);
+
+          toast.success(`📍 Found: ${city}${mappedProvince ? `, ${mappedProvince}` : ''}`);
+
+          // Fetch lawyers near this location
+          fetchLawyers({ city, province: mappedProvince });
+        } catch {
+          toast.error('Could not determine your location. Please enter city manually.');
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (err) => {
+        setIsLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          toast.error('Location access denied. Please allow location access in your browser.');
+        } else {
+          toast.error('Could not get your location. Please enter city manually.');
+        }
+      },
+      { timeout: 10000, maximumAge: 300000 }
+    );
+  };
+
+  const clearNearMe = () => {
+    setNearMeActive(false);
+    setUserLocation(null);
+    setSearchCity('');
+    setSearchProvince('');
+    fetchLawyers();
+  };
 
   const handleSearch = () => {
     fetchLawyers({
@@ -165,7 +243,7 @@ export default function FindLawyers() {
           <h1 className="page-title">Find Verified Lawyers</h1>
           <p className="page-subtitle">Search for legal practitioners based on expertise and location</p>
         </div>
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           {isDemo && (
             <div style={{
               display: 'flex', alignItems: 'center', gap: '6px',
@@ -187,7 +265,7 @@ export default function FindLawyers() {
       {/* Search Bar */}
       <div className="crm-card" style={{ padding: '20px', marginBottom: '20px' }}>
         {/* Main search row */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto auto', gap: '10px', alignItems: 'center' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto auto auto', gap: '10px', alignItems: 'center' }}>
           {/* Name */}
           <div style={{ position: 'relative' }}>
             <Search size={15} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
@@ -203,14 +281,14 @@ export default function FindLawyers() {
 
           {/* City */}
           <div style={{ position: 'relative' }}>
-            <MapPin size={15} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+            <MapPin size={15} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: nearMeActive ? T : '#9ca3af' }} />
             <input
               type="text"
               placeholder="City (e.g. Lahore)..."
               value={searchCity}
-              onChange={e => setSearchCity(e.target.value)}
+              onChange={e => { setSearchCity(e.target.value); if (nearMeActive) setNearMeActive(false); }}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
-              style={{ width: '100%', padding: '10px 10px 10px 36px', borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '13px', outline: 'none', boxSizing: 'border-box', color: '#111827' }}
+              style={{ width: '100%', padding: '10px 10px 10px 36px', borderRadius: '8px', border: `1px solid ${nearMeActive ? T : '#e5e7eb'}`, fontSize: '13px', outline: 'none', boxSizing: 'border-box', color: '#111827', background: nearMeActive ? 'rgba(15,118,110,0.04)' : 'white' }}
             />
           </div>
 
@@ -226,6 +304,35 @@ export default function FindLawyers() {
               {SPECIALIZATIONS.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
+
+          {/* Near to Me button */}
+          <button
+            onClick={nearMeActive ? clearNearMe : handleNearMe}
+            disabled={isLocating}
+            title={nearMeActive ? 'Clear location filter' : 'Find lawyers near your location'}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '7px',
+              padding: '10px 16px', borderRadius: '8px', border: 'none',
+              background: nearMeActive
+                ? `linear-gradient(135deg, ${T}, #0D9488)`
+                : 'linear-gradient(135deg, #6366F1, #8B5CF6)',
+              color: 'white', fontSize: '13px', fontWeight: '700',
+              cursor: isLocating ? 'not-allowed' : 'pointer',
+              boxShadow: nearMeActive
+                ? `0 2px 8px rgba(15,118,110,0.35)`
+                : '0 2px 8px rgba(99,102,241,0.35)',
+              whiteSpace: 'nowrap', opacity: isLocating ? 0.8 : 1,
+              transition: 'all 0.2s',
+            }}
+          >
+            {isLocating
+              ? <Loader2 size={14} style={{ animation: 'spin 0.7s linear infinite' }} />
+              : nearMeActive
+                ? <X size={14} />
+                : <LocateFixed size={14} />
+            }
+            {isLocating ? 'Locating...' : nearMeActive ? 'Clear' : 'Near Me'}
+          </button>
 
           {/* Search button */}
           <button
@@ -322,6 +429,33 @@ export default function FindLawyers() {
           </div>
         )}
       </div>
+
+      {/* Near Me active banner */}
+      {nearMeActive && userLocation && !isLoading && (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '12px',
+          padding: '12px 16px', borderRadius: '10px', marginBottom: '16px',
+          background: 'rgba(15,118,110,0.06)', border: '1px solid rgba(15,118,110,0.2)',
+        }}>
+          <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: `linear-gradient(135deg, ${T}, #0D9488)`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <LocateFixed size={15} color="white" />
+          </div>
+          <div style={{ flex: 1 }}>
+            <p style={{ fontSize: '13px', fontWeight: '700', color: T, margin: 0 }}>
+              📍 Showing lawyers near {userLocation.city}{userLocation.province ? `, ${userLocation.province}` : ''}
+            </p>
+            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+              {lawyers.length} lawyer{lawyers.length !== 1 ? 's' : ''} found in your area
+            </p>
+          </div>
+          <button
+            onClick={clearNearMe}
+            style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 12px', borderRadius: '7px', border: `1px solid rgba(15,118,110,0.2)`, background: 'white', color: T, fontSize: '12px', fontWeight: '600', cursor: 'pointer' }}
+          >
+            <X size={12} />Clear
+          </button>
+        </div>
+      )}
 
       {/* Demo notice */}
       {isDemo && !isLoading && (

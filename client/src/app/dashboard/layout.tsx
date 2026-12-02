@@ -79,9 +79,7 @@ const sampleNotifications = [
   { id: 1, title: 'Case #QB-10256 Updated', time: '2h ago', read: false, icon: 'file' as const },
   { id: 2, title: 'Lawyer Assigned to your case', time: '5h ago', read: false, icon: 'user' as const },
   { id: 3, title: 'Hearing scheduled for Apr 2', time: '1d ago', read: true, icon: 'calendar' as const },
-];
-
-const mockSearchResults = [
+];const mockSearchResults = [
   { type: 'case', label: 'QB-10293 — Property Dispute', href: '/dashboard/citizen/cases' },
   { type: 'case', label: 'QB-10256 — Consumer Rights', href: '/dashboard/citizen/cases' },
   { type: 'lawyer', label: 'Adv. Sabir Ahmed — Criminal Law', href: '/dashboard/citizen/find' },
@@ -99,11 +97,47 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const currentMenu = menuItems[roleKey as keyof typeof menuItems] || menuItems.citizen;
   const roleLabel = roleLabels[roleKey] || 'Portal';
 
+  function formatRelativeTime(dateStr: string): string {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString('en-PK', { month: 'short', day: 'numeric' });
+  }
+
   // Notification dropdown state
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
-  const [notifCount] = useState(3);
   const [notifications, setNotifications] = useState(sampleNotifications);
   const notifRef = useRef<HTMLDivElement>(null);
+
+  // Fetch real notifications on mount
+  useEffect(() => {
+    const fetchNotifs = async () => {
+      try {
+        const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+        if (!token) return;
+        const res = await fetch('/api/notifications', { headers: { Authorization: `Bearer ${token}` } });
+        if (res.ok) {
+          const data = await res.json();
+          const notifs = (data.notifications || []).slice(0, 10).map((n: any) => ({
+            id: n.id,
+            title: n.title,
+            time: formatRelativeTime(n.created_at),
+            read: n.is_read,
+            icon: n.type?.includes('case') ? 'file' : n.type?.includes('lawyer') ? 'user' : 'calendar',
+          }));
+          if (notifs.length > 0) setNotifications(notifs);
+        }
+      } catch { /* keep sample */ }
+    };
+    fetchNotifs();
+  }, []);
 
   // Search state
   const [searchQuery, setSearchQuery] = useState('');
@@ -143,11 +177,14 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
       )
     : [];
 
+  const unreadCount = notifications.filter(n => !n.read).length;
+
   const markAllRead = () => {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    // Also mark all read in DB
+    const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+    if (token) fetch('/api/notifications/read-all', { method: 'PATCH', headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
   };
-
-  const unreadCount = notifications.filter(n => !n.read).length;
 
   const SidebarContent = () => (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#0A1A10' }}>

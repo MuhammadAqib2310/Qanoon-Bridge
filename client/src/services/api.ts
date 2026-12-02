@@ -18,15 +18,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Handle 401 — redirect to login
+// Handle 401 — redirect to login only from protected pages
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401 && typeof window !== 'undefined') {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-      localStorage.removeItem('user');
-      if (!window.location.pathname.includes('/login')) {
+      const path = window.location.pathname;
+      // Only redirect if on a dashboard page (not login/register/landing)
+      const isProtectedPage = path.startsWith('/dashboard');
+      if (isProtectedPage) {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user');
         window.location.href = '/login';
       }
     }

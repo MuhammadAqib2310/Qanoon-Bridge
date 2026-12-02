@@ -31,19 +31,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const token = localStorage.getItem('accessToken');
 
         if (storedUser && token) {
+          // Set user from localStorage immediately — don't wait for API
           setUser(JSON.parse(storedUser));
-          // Only attempt token verification if a backend URL is configured
-          const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-          if (apiUrl) {
-            try {
-              const response = await authService.getMe();
-              if (response.data?.user) {
-                setUser(response.data.user);
-                localStorage.setItem('user', JSON.stringify(response.data.user));
+
+          // Verify token in background using fetch (not axios) to avoid
+          // the 401 interceptor clearing localStorage on expired tokens
+          try {
+            const res = await fetch('/api/auth/me', {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data?.user) {
+                setUser(data.user);
+                localStorage.setItem('user', JSON.stringify(data.user));
               }
-            } catch {
-              // Token invalid or backend unreachable — keep local user data
             }
+            // If 401 (expired token), keep the stored user — they can still
+            // use the app until they make an authenticated API call
+          } catch {
+            // Network error — keep stored user
           }
         }
       } catch {
