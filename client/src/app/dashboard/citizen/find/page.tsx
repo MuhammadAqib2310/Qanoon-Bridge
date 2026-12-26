@@ -68,7 +68,7 @@ function StarRating({ rating }: { rating: number }) {
         />
       ))}
       <span style={{ fontSize: '12px', fontWeight: '700', color: '#374151', marginLeft: '3px' }}>
-        {rating.toFixed(1)}
+        {parseFloat(rating as any).toFixed(1)}
       </span>
     </div>
   );

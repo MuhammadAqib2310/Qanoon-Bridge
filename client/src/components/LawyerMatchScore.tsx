@@ -232,7 +232,7 @@ export default function LawyerMatchScore({ lawyer, caseCategory }: LawyerMatchSc
           <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
             <Star size={11} color="#fbbf24" fill="#fbbf24" />
             <span style={{ color: "rgba(255,255,255,0.85)", fontSize: "11px" }}>
-              {lawyer.rating.toFixed(1)}
+              {parseFloat(lawyer.rating as any).toFixed(1)}
             </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>

@@ -202,7 +202,7 @@ export default function LawyerProfile() {
                   )}
                   {profileData.rating && (
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: '#CA8A04', fontWeight: '600' }}>
-                      <Star size={12} fill="#CA8A04" />⭐ {profileData.rating.toFixed(1)}
+                      <Star size={12} fill="#CA8A04" />⭐ {parseFloat(profileData.rating as any).toFixed(1)}
                     </span>
                   )}
                 </div>
@@ -337,7 +337,7 @@ export default function LawyerProfile() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px' }}>
               {[
                 { label: 'Cases', value: profileData.cases_handled || 0, icon: Briefcase, color: T },
-                { label: 'Rating', value: profileData.rating ? profileData.rating.toFixed(1) : '—', icon: Star, color: '#CA8A04' },
+                { label: 'Rating', value: profileData.rating ? parseFloat(profileData.rating as any).toFixed(1) : '—', icon: Star, color: '#CA8A04' },
                 { label: 'Years', value: formData.experience_years || 0, icon: TrendingUp, color: '#6366F1' },
               ].map(item => (
                 <div key={item.label} style={{ textAlign: 'center', padding: '12px 8px', background: 'var(--surface-2)', borderRadius: '10px', border: '1px solid var(--border)' }}>

@@ -142,7 +142,7 @@ export default function LawyerDashboard() {
           <div style={{ position: 'relative', zIndex: 1, marginTop: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
               <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>Platform Rating</span>
-              <span style={{ fontSize: '11px', fontWeight: '700', color: 'rgba(255,255,255,0.8)' }}>⭐ {profile.rating.toFixed(1)} / 5.0</span>
+              <span style={{ fontSize: '11px', fontWeight: '700', color: 'rgba(255,255,255,0.8)' }}>⭐ {parseFloat(profile.rating as any).toFixed(1)} / 5.0</span>
             </div>
             <div style={{ height: '4px', background: 'rgba(255,255,255,0.1)', borderRadius: '99px', overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${(profile.rating / 5) * 100}%`, background: 'linear-gradient(90deg, #D4AF37, #F0D060)', borderRadius: '99px', transition: 'width 1.2s cubic-bezier(0.16,1,0.3,1)' }} />
@@ -169,7 +169,7 @@ export default function LawyerDashboard() {
         {[
           { label: 'Total Cases',      val: totalCount,    icon: Briefcase, gradient: 'linear-gradient(135deg,#0F766E,#0D9488)', sub: 'All assigned' },
           { label: 'Service Areas',    val: areasCount,    icon: Globe,     gradient: 'linear-gradient(135deg,#6366F1,#8B5CF6)', sub: 'Coverage zones' },
-          { label: 'Platform Rating',  val: null,          icon: Star,      gradient: 'linear-gradient(135deg,#D4AF37,#F0D060)', sub: 'Client reviews', raw: profile.rating ? `${profile.rating.toFixed(1)} ⭐` : '—' },
+          { label: 'Platform Rating',  val: null,          icon: Star,      gradient: 'linear-gradient(135deg,#D4AF37,#F0D060)', sub: 'Client reviews', raw: profile.rating ? `${parseFloat(profile.rating as any).toFixed(1)} ⭐` : '—' },
           { label: 'Resolved',         val: resolvedCount, icon: TrendingUp,gradient: 'linear-gradient(135deg,#059669,#10B981)', sub: 'Successfully closed' },
         ].map(({ label, val, icon: Icon, gradient, sub, raw }) => (
           <div key={label} className="stat-card animate-fade-in-up" style={{ position: 'relative', overflow: 'hidden' }}>

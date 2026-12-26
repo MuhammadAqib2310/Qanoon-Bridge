@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, Shield, Scale, CheckCircle, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
@@ -12,6 +12,9 @@ export default function LoginPage() {
   const [showPw, setShowPw]     = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors]     = useState<{ email?: string; password?: string }>({});
+  const [mounted, setMounted]   = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
 
   const validate = () => {
     const e: { email?: string; password?: string } = {};
@@ -135,22 +138,23 @@ export default function LoginPage() {
         <Link href="/register" style={{ color: '#0F766E', fontWeight: '700' }}>Create account</Link>
       </p>
 
-      {/* Quick Role Login */}
+      {/* Quick Role Login — mounted check prevents hydration mismatch */}
+      {mounted && (
       <div style={{ marginTop: '20px', padding: '14px 16px', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
         <p style={{ fontSize: '11px', fontWeight: '700', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 10px' }}>
           Quick Login
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '7px' }}>
-          {[
-            { label: 'Super Admin', email: 'admin@qanoonbridge.com', password: 'Admin@123456', color: '#7c3aed' },
-            { label: 'Admin',       email: 'admin@test.com',         password: 'Test@12345',   color: '#0F766E' },
-            { label: 'Lawyer',      email: 'lawyer@test.com',        password: 'Test@12345',   color: '#0369a1' },
-            { label: 'Citizen',     email: 'citizen@test.com',       password: 'Test@12345',   color: '#b45309' },
-          ].map(({ label, email, password: pw, color }) => (
+          {([
+            { label: 'Super Admin', em: 'admin@qanoonbridge.com', pw: 'Admin@123456', color: '#7c3aed' },
+            { label: 'Admin',       em: 'admin@test.com',         pw: 'Test@12345',   color: '#0F766E' },
+            { label: 'Lawyer',      em: 'lawyer@test.com',        pw: 'Test@12345',   color: '#0369a1' },
+            { label: 'Citizen',     em: 'citizen@test.com',       pw: 'Test@12345',   color: '#b45309' },
+          ] as const).map(({ label, em, pw, color }) => (
             <button
               key={label}
               type="button"
-              onClick={() => { setEmail(email); setPassword(pw); setErrors({}); }}
+              onClick={() => { setEmail(em); setPassword(pw); setErrors({}); }}
               style={{
                 padding: '8px 10px', borderRadius: '8px',
                 border: `1.5px solid ${color}33`,
@@ -163,11 +167,12 @@ export default function LoginPage() {
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = `${color}0d`; }}
             >
               {label}
-              <span style={{ display: 'block', fontSize: '10px', fontWeight: '400', color: '#94a3b8', marginTop: '1px' }}>{email}</span>
+              <span style={{ display: 'block', fontSize: '10px', fontWeight: '400', color: '#94a3b8', marginTop: '1px' }}>{em}</span>
             </button>
           ))}
         </div>
       </div>
+      )}
     </form>
   );
 
@@ -224,6 +229,23 @@ export default function LoginPage() {
       {/* ── Right Form Panel ── */}
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', background: '#F8FAFC' }}>
         <div style={{ width: '100%', maxWidth: '400px' }}>
+          {/* Back to Landing */}
+          <div style={{ marginBottom: '24px' }}>
+            <Link href="/" style={{
+              display: 'inline-flex', alignItems: 'center', gap: '6px',
+              fontSize: '13px', fontWeight: '500', color: '#64748b',
+              textDecoration: 'none', padding: '6px 10px',
+              borderRadius: '8px', border: '1px solid #e2e8f0',
+              background: 'white', transition: 'all 0.15s',
+            }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = '#0F766E'; (e.currentTarget as HTMLElement).style.color = '#0F766E'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = '#e2e8f0'; (e.currentTarget as HTMLElement).style.color = '#64748b'; }}
+            >
+              <ArrowRight size={14} style={{ transform: 'rotate(180deg)' }} />
+              Back to Home
+            </Link>
+          </div>
+
           <div style={{ marginBottom: '32px' }}>
             <h1 style={{ fontSize: '26px', fontWeight: '800', color: '#0F172A', margin: '0 0 8px', letterSpacing: '-0.03em' }}>Welcome back</h1>
             <p style={{ fontSize: '14px', color: '#475569', margin: 0 }}>Sign in to your QanoonBridge account</p>
