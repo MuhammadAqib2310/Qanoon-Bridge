@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/components/ThemeProvider';
-import LegalChatbot from '@/components/LegalChatbot';
+const LegalChatbot = dynamic(() => import('@/components/LegalChatbot'), { ssr: false });
 import {
   FileText, Users, Settings, LogOut, Menu, X, Shield, Scale,
   LayoutDashboard, MapPin, Globe, Landmark, User, Bell,
