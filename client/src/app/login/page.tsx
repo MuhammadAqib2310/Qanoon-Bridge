@@ -134,6 +134,40 @@ export default function LoginPage() {
         Don&apos;t have an account?{' '}
         <Link href="/register" style={{ color: '#0F766E', fontWeight: '700' }}>Create account</Link>
       </p>
+
+      {/* Quick Role Login */}
+      <div style={{ marginTop: '20px', padding: '14px 16px', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+        <p style={{ fontSize: '11px', fontWeight: '700', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.07em', margin: '0 0 10px' }}>
+          Quick Login
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '7px' }}>
+          {[
+            { label: 'Super Admin', email: 'admin@qanoonbridge.com', password: 'Admin@123456', color: '#7c3aed' },
+            { label: 'Admin',       email: 'admin@test.com',         password: 'Test@12345',   color: '#0F766E' },
+            { label: 'Lawyer',      email: 'lawyer@test.com',        password: 'Test@12345',   color: '#0369a1' },
+            { label: 'Citizen',     email: 'citizen@test.com',       password: 'Test@12345',   color: '#b45309' },
+          ].map(({ label, email, password: pw, color }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => { setEmail(email); setPassword(pw); setErrors({}); }}
+              style={{
+                padding: '8px 10px', borderRadius: '8px',
+                border: `1.5px solid ${color}33`,
+                background: `${color}0d`, cursor: 'pointer',
+                fontSize: '12px', fontWeight: '600', color,
+                fontFamily: 'inherit', transition: 'all 0.15s',
+                textAlign: 'left',
+              }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = `${color}22`; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = `${color}0d`; }}
+            >
+              {label}
+              <span style={{ display: 'block', fontSize: '10px', fontWeight: '400', color: '#94a3b8', marginTop: '1px' }}>{email}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </form>
   );
 

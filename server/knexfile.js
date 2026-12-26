@@ -1,10 +1,10 @@
 require('dotenv').config();
 
-const connection = {
+const connection = process.env.DATABASE_URL || {
     host:     process.env.DB_HOST,
     port:     parseInt(process.env.DB_PORT, 10) || 5432,
-    database: process.env.DB_NAME     || 'postgres',
-    user:     process.env.DB_USER     || 'postgres',
+    database: process.env.DB_NAME     || 'neondb',
+    user:     process.env.DB_USER     || 'neondb_owner',
     password: process.env.DB_PASSWORD,
     ssl:      { rejectUnauthorized: false },
 };
